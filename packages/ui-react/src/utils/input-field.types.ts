@@ -6,6 +6,13 @@ export type InputSuggestion = {
   usage?: number;
 };
 
+export type InputSuggestionLabels = {
+  loading: string;
+  create: string;
+  createDescription: string;
+  empty: string;
+};
+
 export type InputFieldProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "value" | "onChange" | "prefix"
@@ -21,6 +28,8 @@ export type InputFieldProps = Omit<
   onChange: (value: string) => void;
 
   /** Async suggestion provider. Input debounces requests and ignores stale responses. */
+  /** Override built-in English suggestion copy for localization. */
+  suggestionLabels?: Partial<InputSuggestionLabels>;
   suggestionsLoader?: (query: string) => Promise<InputSuggestion[]>;
   onSuggestionSelect?: (
     suggestion:
