@@ -3,6 +3,7 @@ import { ReactNode, useState, useEffect, useCallback, useRef } from "react";
 import { Portal } from "./utils/Portal";
 import { cx } from "./utils/variants";
 import { useEscapeKey } from "./hooks/useEscapeKey";
+import { useLayerOutside } from "./hooks/useLayerOutside";
 import { usePortalTheme } from "./hooks/usePortalTheme";
 import { useBodyScrollLock } from "./hooks/useBodyScrollLock";
 
@@ -137,6 +138,9 @@ export function SideBar({
   const themeSourceRef = useRef<HTMLSpanElement>(null!);
   const sidebarRef = useRef<HTMLElement>(null!);
   const backdropRef = useRef<HTMLDivElement>(null!);
+  useLayerOutside(isOpen && closeOnOverlayClick, isTopLayer,
+    event => event.target === backdropRef.current,
+    handleClose);
   // The Portal mounts after the parent's effects. Attach inert as soon as
   // the actual panel DOM node commits, and update it when open state changes.
   // Native attribute avoids a dependency on newer React JSX typings.
@@ -224,7 +228,6 @@ export function SideBar({
         )}
         data-open={isOpen ? "true" : "false"}
         aria-hidden="true"
-        onClick={closeOnOverlayClick ? () => { if (isTopLayer()) handleClose(); } : undefined}
         style={vars}
       />
 
