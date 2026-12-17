@@ -5,10 +5,12 @@ Changes to the React package are recorded here for application developers.
 ## Unreleased
 
 ### Added
+- Optional document-wide `--tmbk-layer-base` enables visual stacking in activation order for Modal, SideBar and Popover/Dropdown, sharing the dismissal registry. Legacy default values and explicit Popover zIndex remain available (#14).
 - Modal and AlertDialog support busy-safe implicit dismissal, configurable Escape behavior and dismissal reasons (#64).
 - Dropdown and menu-role Popover support managed focus, arrow navigation, Home/End, native action activation, Escape and Tab dismissal (#60).
 
 ### Fixed
+- npm publication preparation uses a Node launcher with the existing npm CLI, avoiding nested pnpm resolution and shell-specific build arguments. Clean build, copied styles and packed-file checks remain mandatory (#58).
 - Modal, Popover/Dropdown and SideBar share top-layer pointer dismissal, avoiding cascading dismissal across pointerdown/mousedown/click; nested portal selections no longer dismiss ancestor surfaces (#2, #4).
 - InputField accepts React node prefixes without colliding with the native HTML `prefix` attribute (#62); generated IDs use a stable hook order when explicit IDs change (#63).
 - Disabled polymorphic Buttons suppress click and activation keys, leave the tab order, and remove native anchor destinations while retaining link semantics (#68). Native buttons retain their existing behavior. Custom components must forward interaction and accessibility props to their DOM element.
