@@ -218,7 +218,9 @@ export function Popover({
 
   // Trigger handlers
   const handleTriggerClick = (e: React.MouseEvent) => {
-    if (openOn !== "click") return;
+    const consumerClick = (trigger?.props as { onClick?: (event: React.MouseEvent) => void } | undefined)?.onClick;
+    consumerClick?.(e);
+    if (e.defaultPrevented || openOn !== "click") return;
     e.preventDefault();
     e.stopPropagation();
     changeOpen(!isOpen, "trigger");
