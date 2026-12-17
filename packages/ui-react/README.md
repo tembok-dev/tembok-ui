@@ -188,7 +188,7 @@ export function SettingsDialog() {
 - `width`: optional CSS width value such as `"42rem"`; overrides the size preset.
 - On narrow or short screens, the panel stays within the viewport and the body scrolls independently.
 - Existing `--tmbk-modal-width` CSS overrides remain supported; setting `width` takes precedence.
-- Background document scrolling is locked while the dialog is open. Modal and SideBar share a reference-counted lock that preserves scrollbar space and restores the original styles after the last overlay closes. Older browsers use measured padding compensation; verify any application-specific fixed-position chrome separately.
+- Background document scrolling is locked while the dialog is open. Modal and SideBar share a reference-counted lock that compensates the background with measured logical body padding, without reserving a root scrollbar gutter that would clip fixed overlays. Original styles are restored after the last overlay closes. Verify any application-specific fixed-position chrome separately.
 - `busy` blocks implicit Escape and outside dismissal while retaining focus containment. `dismissOnEscape` and `dismissOnOutsideClick` allow independent policies (default true).
 - `onOpenChange(false, reason)` reports `escape` or `outside`. Existing single-argument handlers remain supported. Programmatic close is consumer-owned.
 
