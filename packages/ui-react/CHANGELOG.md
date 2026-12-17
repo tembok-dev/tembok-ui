@@ -2,7 +2,7 @@
 
 Changes to the React package are recorded here for application developers.
 
-## Unreleased
+## 0.0.24 — 2026-12-17
 
 ### Added
 - Optional InputField suggestionLabels overrides and separate control/surface radius preview controls.
@@ -19,6 +19,10 @@ Changes to the React package are recorded here for application developers.
 - InputField accepts React node prefixes without colliding with the native HTML `prefix` attribute (#62); generated IDs use a stable hook order when explicit IDs change (#63).
 - Disabled polymorphic Buttons suppress click and activation keys, leave the tab order, and remove native anchor destinations while retaining link semantics (#68). Native buttons retain their existing behavior. Custom components must forward interaction and accessibility props to their DOM element.
 - Popover calls the consumer trigger click handler before toggling, respecting `preventDefault()` (#65).
+
+### Developer tools
+- Compile public React usage recipes against packed React 18 and 19 consumer declarations (#59).
+- Add regression coverage for input, button, overlay dismissal, keyboard navigation, visual layer slots and scroll-lock compensation.
 
 ## 0.0.23 — 2026-10-18
 
