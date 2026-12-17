@@ -25,7 +25,6 @@
     padding: .375rem .75rem;
     /* default = sm */
     box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 1px 1px rgba(0, 0, 0, .04);
-    transform: scale(1);
     transition: filter var(--tmbk-motion-fast, 140ms) ease, transform var(--tmbk-motion-fast, 140ms) ease-out,
         background-color var(--tmbk-motion-fast, 140ms) ease, color var(--tmbk-motion-fast, 140ms) ease, border-color var(--tmbk-motion-fast, 140ms) ease;
 }
@@ -54,7 +53,8 @@
 :where(.tmbk-theme .tmbk-btn[aria-disabled="true"], .tmbk-btn.tmbk-theme[aria-disabled="true"]),
 :where(.tmbk-theme .tmbk-btn:disabled, .tmbk-btn.tmbk-theme:disabled) {
     opacity: .5;
-    filter: brightness(1.1);
+    filter: none;
+    transform: none;
     pointer-events: none;
 }
 
