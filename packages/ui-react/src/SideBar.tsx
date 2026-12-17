@@ -198,6 +198,7 @@ export function SideBar({
 
   // Close on link click
   const handlePanelClick = (e: React.MouseEvent) => {
+    if (!isTopLayer() || !sidebarRef.current?.contains(e.target as Node)) return;
     const target = e.target as HTMLElement;
     const wantsClose = target.closest("[data-close-menu]");
     if (wantsClose) return void changeOpen(false);
