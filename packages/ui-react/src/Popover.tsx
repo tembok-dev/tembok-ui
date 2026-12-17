@@ -311,7 +311,7 @@ export function Popover({
   const handlePanelClick = (e: React.MouseEvent) => {
     if (!closeOnSelect || !isTopLayer() || !panelRef.current?.contains(e.target as Node)) return;
     const target = e.target as HTMLElement;
-    const clickable = target.closest('a, button, [role="menuitem"]');
+    const clickable = target.closest(menuItemSelector);
     if (clickable && !clickable.closest('[disabled], [aria-disabled="true"]')) {
       const dataAttr = clickable.getAttribute("data-close-popover");
       if (dataAttr !== "false") {
