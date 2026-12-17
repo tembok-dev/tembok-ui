@@ -1,5 +1,5 @@
 // Button.tsx
-import { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
+import { ComponentPropsWithoutRef, ElementType, ReactNode, SyntheticEvent, KeyboardEvent } from 'react';
 import { variants, cx } from './utils/variants';
 
 type Intent = 'primary' | 'secondary' | 'neutral' | 'ghost' | 'success' | 'warning' | 'info' | 'danger';
@@ -15,7 +15,7 @@ type PolymorphicProps<E extends ElementType> = {
   size?: Size;
   /** Optional brand tint. @defaultValue 'default' */
   tone?: Tone;
-  /** Disables native buttons; non-button elements receive aria-disabled. @defaultValue false */
+  /** Disables activation; non-button elements receive aria-disabled and leave the tab order. @defaultValue false */
   disabled?: boolean;
   children?: ReactNode;
   className?: string;
@@ -101,6 +101,15 @@ export function Button<E extends ElementType = 'button'>({
     );
   }
 
+  // Disabled polymorphic elements need behavioral guards, not just ARIA/CSS.
+  const blockActivation = (event: SyntheticEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const blockActivationKey = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') blockActivation(event);
+  };
+
   // --- Branch polimórfico: <a>, <div>, etc. ---
   return (
     <Component
@@ -108,6 +117,21 @@ export function Button<E extends ElementType = 'button'>({
       {...dataAttrs}
       aria-disabled={disabled || undefined} // Booleanish solo en no-button
       {...props}
+      {...(disabled ? {
+        'aria-disabled': true,
+        'data-tmbk-disabled': 'true',
+        tabIndex: -1,
+        // Remove the native link destination (including context-menu navigation).
+        ...(Component === 'a' ? { href: undefined, role: props.role ?? (props.href != null ? 'link' : undefined) } : {}),
+        onClickCapture: blockActivation,
+        onClick: blockActivation,
+        onAuxClickCapture: blockActivation,
+        onAuxClick: blockActivation,
+        onKeyDownCapture: blockActivationKey,
+        onKeyDown: blockActivationKey,
+        onKeyUpCapture: blockActivationKey,
+        onKeyUp: blockActivationKey,
+      } : {})}
     >
       {children}
     </Component>
