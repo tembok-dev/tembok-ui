@@ -12,7 +12,7 @@ const THEME_KEYS = [
   'success','success-fg','warning','warning-fg','info','info-fg','danger','danger-fg',
   'brand-red','brand-red-fg','brand-cyan','brand-cyan-fg',
   'brand-lime','brand-lime-fg','brand-ink','brand-ink-fg',
-  'modal-bg','modal-fg','modal-border','modal-radius','modal-shadow',
+  'modal-gap','modal-bg','modal-fg','modal-border','modal-radius','modal-shadow',
   'input-bg','input-fg','input-border','input-placeholder','input-disabled-bg','input-disabled-fg','input-disabled-border','popover-radius','popover-shadow','popover-bg','popover-fg','popover-border','menu-hover','scrollbar-thumb','scrollbar-track','icon-button-xs-size'
 ].map(key => '--tmbk-' + key);
 

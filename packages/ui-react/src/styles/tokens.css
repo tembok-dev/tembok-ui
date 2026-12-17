@@ -2,7 +2,7 @@
   /* Namespaced defaults are inherited by components, never reset on a
      component's own .tmbk-theme class. Product scopes can override freely. */
   --tmbk-bg:#fafafa; --tmbk-bg-light:#fff; --tmbk-bg-dark:#e4e4e7;
-  --tmbk-fg:#292929; --tmbk-fg-light:#808080; --tmbk-fg-muted:#808080;
+  --tmbk-fg:#292929; --tmbk-fg-light:#62666d; --tmbk-fg-muted:#62666d;
   --tmbk-border:rgba(41,41,41,.15);
   --tmbk-primary:#475569; --tmbk-primary-fg:#fff; --tmbk-ring:rgba(71,85,105,.35);
   --tmbk-success:#10b981; --tmbk-success-fg:#fff;

@@ -16,8 +16,8 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "pnpm -r --filter ./packages/** run build",
-    "typecheck": "pnpm -r --filter ./packages/** run typecheck",
+    "build": "pnpm -r --filter \"./packages/**\" run build",
+    "typecheck": "pnpm -r --filter \"./packages/**\" run typecheck",
     "clean": "rimraf \"packages/*/dist\"",
     "dev": "pnpm --filter @tembok/playground dev",
     "playground:build": "pnpm --filter @tembok/playground build",

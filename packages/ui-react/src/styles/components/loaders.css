@@ -122,3 +122,11 @@
   block-size: 6px;
   border-radius: 9999px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-shell .energyspin-spinner,
+  .loader-shell .energyspin-ring,
+  .loader-shell .spintrail-dot-wrapper {
+    animation: none !important;
+  }
+}

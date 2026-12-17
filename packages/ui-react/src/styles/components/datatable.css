@@ -7,8 +7,8 @@
   position: relative;
   width: 100%;
   max-width: 100%;
-  border-radius: 0.75rem;
-  border: 1px solid var(--tmbk-border);
+  border-radius: var(--tmbk-radius-surface, .75rem);
+  border: var(--tmbk-table-border, none);
   background-color: color-mix(in oklab, var(--tmbk-bg) 92%, transparent);
   backdrop-filter: blur(10px);
   overflow: hidden; /* clip inner scroll + hint neatly */
@@ -59,7 +59,7 @@
   padding: 0.5rem 0.75rem;
   text-align: left;
   font-weight: 600;
-  font-size: 0.7rem;
+  font-size: .75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
@@ -98,7 +98,7 @@
 /* Body rows */
 :where(.tmbk-theme .tmbk-datatable__row,
 .tmbk-datatable.tmbk-theme .tmbk-datatable__row) {
-  transition: background-color 0.15s ease;
+  transition: background-color var(--tmbk-motion-fast, 140ms) ease;
   background-color: var(--tmbk-bg);
 }
 
@@ -138,7 +138,6 @@
   inset-inline-start: 0;
   z-index: 5;
   background-color: color-mix(in oklab, var(--tmbk-bg-light) 97%, transparent);
-  box-shadow: 1px 0 0 0 var(--tmbk-border);
 }
 
 /* Selection / checkbox column — smaller now */

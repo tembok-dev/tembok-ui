@@ -21,7 +21,7 @@
   background: var(--tmbk-backdrop, rgba(var(--tmbk-overlay-color, 0, 0, 0), var(--tmbk-overlay-opacity, .6)));
   backdrop-filter: blur(var(--tmbk-overlay-blur, 6px));
   -webkit-backdrop-filter: blur(var(--tmbk-overlay-blur, 6px));
-  transition: opacity .3s ease;
+  transition: opacity var(--tmbk-motion-normal, 220ms) ease;
   opacity: 0;
   pointer-events: none;
 }
@@ -49,8 +49,8 @@
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 10px 35px rgba(0,0,0,.22), 0 6px 18px rgba(0,0,0,.16);
 
-  transform: translateX(100%); /* default off-screen for right */
-  transition: transform .3s cubic-bezier(.22,1,.36,1);
+  transform: translateX(calc(100% + 64px)); /* default off-screen for right */
+  transition: transform var(--tmbk-motion-normal, 220ms) cubic-bezier(.22,1,.36,1);
   will-change: transform;
 }
 
@@ -60,14 +60,14 @@
   left: auto;
   border-left: 1px solid var(--tmbk-border);
   border-right: 0;
-  transform: translateX(100%);
+  transform: translateX(calc(100% + 64px));
 }
 :where(.tmbk-theme .tmbk-sidebar[data-side="left"], .tmbk-sidebar.tmbk-theme[data-side="left"]) {
   left: 0;
   right: auto;
   border-right: 1px solid var(--tmbk-border);
   border-left: 0;
-  transform: translateX(-100%);
+  transform: translateX(calc(-100% - 64px));
 }
 
 /* Open state */
@@ -121,13 +121,13 @@
        .tmbk-sidebar.tmbk-theme .tmbk-sidebar-close) {
   display: inline-grid;
   place-items: center;
-  border-radius: .375rem;
+  border-radius: var(--tmbk-radius-control, .5rem);
   padding: .5rem;
   cursor: pointer;
   background: color-mix(in oklab, var(--tmbk-bg-light) 90%, transparent);
   color: var(--tmbk-fg);
   box-shadow: inset 0 0 0 1px var(--tmbk-border);
-  transition: background-color .15s ease, transform .15s ease, filter .15s ease;
+  transition: background-color var(--tmbk-motion-fast, 140ms) ease, transform var(--tmbk-motion-fast, 140ms) ease, filter var(--tmbk-motion-fast, 140ms) ease;
 }
 :where(.tmbk-theme .tmbk-sidebar .tmbk-sidebar-close:hover,
        .tmbk-sidebar.tmbk-theme .tmbk-sidebar-close:hover) {
@@ -135,7 +135,7 @@
 }
 :where(.tmbk-theme .tmbk-sidebar .tmbk-sidebar-close:active,
        .tmbk-sidebar.tmbk-theme .tmbk-sidebar-close:active) {
-  transform: scale(.98);
+  transform: scale(.97);
 }
 
 /* Content area */
@@ -155,6 +155,5 @@
   }
   :where(.tmbk-theme .tmbk-sidebar, .tmbk-sidebar.tmbk-theme) {
     transition: none;
-    transform: translateX(0) !important;
   }
 }

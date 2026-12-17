@@ -24,7 +24,7 @@
   background: rgba(var(--overlay-color), var(--overlay-opacity));
 
   opacity: 1;
-  transition: opacity .2s ease;
+  transition: opacity var(--tmbk-motion-normal, 220ms) ease;
 }
 
 /* Optional tones via data attribute */
