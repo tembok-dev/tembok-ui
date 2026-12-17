@@ -120,6 +120,7 @@ export function SideBar({
   backdrop,
   themeScoped = true,
 }: SideBarProps) {
+  const [layerOrder, setLayerOrder] = useState(0);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = open ?? internalOpen;
   const openerRef = useRef<HTMLElement | null>(null);
@@ -132,7 +133,7 @@ export function SideBar({
   const handleClose = () => changeOpen(false);
 
   // Escape
-  const isTopLayer = useEscapeKey(() => { if (closeOnEscape) handleClose(); }, isOpen);
+  const isTopLayer = useEscapeKey(() => { if (closeOnEscape) handleClose(); }, isOpen, setLayerOrder);
 
   useBodyScrollLock(isOpen);
   const themeSourceRef = useRef<HTMLSpanElement>(null!);
@@ -207,6 +208,7 @@ export function SideBar({
 
   // CSS variables (per-instance)
   const vars: React.CSSProperties = {
+    ['--tmbk-layer-offset' as string]: layerOrder * 2,
     ...(bgColor ? { ["--tmbk-bg" as any]: bgColor } : null),
     ...(textColor ? { ["--tmbk-fg" as any]: textColor } : null),
     ...(borderColor ? { ["--tmbk-border" as any]: borderColor } : null),
