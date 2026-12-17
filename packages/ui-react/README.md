@@ -188,7 +188,7 @@ export function SettingsDialog() {
 - `width`: optional CSS width value such as `"42rem"`; overrides the size preset.
 - On narrow or short screens, the panel stays within the viewport and the body scrolls independently.
 - Existing `--tmbk-modal-width` CSS overrides remain supported; setting `width` takes precedence.
-- Background document scrolling is locked while the dialog is open.
+- Background document scrolling is locked while the dialog is open. Modal and SideBar share a reference-counted lock that preserves scrollbar space and restores the original styles after the last overlay closes. Older browsers use measured padding compensation; verify any application-specific fixed-position chrome separately.
 - `busy` blocks implicit Escape and outside dismissal while retaining focus containment. `dismissOnEscape` and `dismissOnOutsideClick` allow independent policies (default true).
 - `onOpenChange(false, reason)` reports `escape` or `outside`. Existing single-argument handlers remain supported. Programmatic close is consumer-owned.
 
@@ -221,7 +221,7 @@ Props:
 
 ### InputField
 
-Controlled input with label and error support.
+Controlled input with label and error support. The native `required` attribute is forwarded; applications own validation timing and error messages. Keep labels visible and provide actionable errors (e.g. “Enter a project name to continue”). Error text and the input border use `--tmbk-error-text`; `--tmbk-control-border` sets the default input boundary. Suggestion UI defaults to English; use `suggestionLabels={{ create: 'Crear', createDescription: 'Agregar una opción', loading: 'Cargando…', empty: 'Sin sugerencias' }}` for localized copy.
 
 ```tsx
 import { useState } from "react";
@@ -281,7 +281,7 @@ Long Dropdowns use compact, theme-aware scrollbars. Two optional semantic tokens
 }
 ```
 
-By default, the thumb derives from the floating surface foreground, including intentionally dark menus in light apps. No global scrollbar CSS is changed. The tokens follow the same portal-inheritance contract as other surface variables. For roundness, `--tmbk-radius-surface` sets the standard panel radius and `--tmbk-popover-radius` overrides just Popover/Dropdown. The outer floating surface remains stable and non-scrolling; a single inset viewport owns scrolling so native scrollbars do not overlap rounded outer corners or the positioning arrow. Browser and operating-system scrollbar appearances may differ.
+By default, the thumb derives from the floating surface foreground, including intentionally dark menus in light apps. No global scrollbar CSS is changed. The tokens follow the same portal-inheritance contract as other surface variables. For roundness, `--tmbk-radius-control` sets button/input/menu row radius; `--tmbk-radius-surface` sets the standard panel radius and `--tmbk-popover-radius` overrides just Popover/Dropdown. The outer floating surface remains stable and non-scrolling; a single inset viewport owns scrolling so native scrollbars do not overlap rounded outer corners or the positioning arrow. Browser and operating-system scrollbar appearances may differ.
 
 ### Choosing Menu, Popover or Modal
 
