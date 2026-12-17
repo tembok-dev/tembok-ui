@@ -6,13 +6,13 @@ import {
   useCallback,
   cloneElement,
   ReactElement,
-  RefObject,
   useEffect,
   useLayoutEffect,
 } from "react";
 import { cx } from "./utils/variants";
 import { usePosition, Side, Align, VirtualAnchor } from "./hooks/usePosition";
 import { useEscapeKey } from "./hooks/useEscapeKey";
+import { useLayerOutside } from "./hooks/useLayerOutside";
 import { usePortalTheme } from "./hooks/usePortalTheme";
 import { createPortal } from "react-dom";
 
@@ -186,35 +186,12 @@ export function Popover({
   // Positioning engine (kept as-is)
   usePosition({ triggerRef, anchorRect, anchorElement, panelRef, arrowRef, side, align, offset, edgePad, isOpen });
 
-  // Local click-outside (click-mode only)
-  function useClickOutside(
-    ref: RefObject<HTMLElement>,
-    handler: () => void,
-    active = true,
-    extraIgnoreRefs: RefObject<HTMLElement>[] = []
-  ) {
-    useEffect(() => {
-      if (!active) return;
-
-      const onPointerDown = (event: PointerEvent) => {
-        const panel = ref.current;
-        if (!panel) return;
-
-        const target = event.target as Node | null;
-        const clickedInPanel = panel.contains(target);
-        const clickedInIgnored = extraIgnoreRefs.some(
-          (r) => r.current && r.current.contains(target)
-        );
-        if (!clickedInPanel && !clickedInIgnored && isTopLayer()) handler();
-      };
-
-      document.addEventListener("pointerdown", onPointerDown, { capture: true });
-      return () => document.removeEventListener("pointerdown", onPointerDown, { capture: true });
-    }, [ref, handler, active, extraIgnoreRefs]);
-  }
-
   const isTopLayer = useEscapeKey(closeWithFocusReturn, isOpen);
-  useClickOutside(panelRef, handleClose, isOpen && openOn === "click", [triggerRef]);
+  useLayerOutside(isOpen && openOn === "click", isTopLayer, event => {
+    const target = event.target as Node | null;
+    return !!panelRef.current && !panelRef.current.contains(target) &&
+      !triggerRef.current?.contains(target) && !anchorElement?.contains(target);
+  }, handleClose);
 
   // Trigger handlers
   const handleTriggerClick = (e: React.MouseEvent) => {
@@ -241,10 +218,10 @@ export function Popover({
   };
 
   const handlePanelClick = (e: React.MouseEvent) => {
-    if (!closeOnSelect) return;
+    if (!closeOnSelect || !isTopLayer() || !panelRef.current?.contains(e.target as Node)) return;
     const target = e.target as HTMLElement;
     const clickable = target.closest('a, button, [role="menuitem"]');
-    if (clickable) {
+    if (clickable && !clickable.closest('[disabled], [aria-disabled="true"]')) {
       const dataAttr = clickable.getAttribute("data-close-popover");
       if (dataAttr !== "false") changeOpen(false, "select");
     }
