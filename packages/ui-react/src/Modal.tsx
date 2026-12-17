@@ -1,7 +1,7 @@
 // Modal.tsx
 // Headless styling
 
-import { ReactNode, useRef, useCallback, useId } from 'react';
+import { ReactNode, useRef, useCallback, useId, useState } from 'react';
 import { Portal } from './utils/Portal';
 import { cx } from './utils/variants';
 import { useFocusTrap } from './hooks/useFocusTrap';
@@ -78,6 +78,7 @@ function ModalContent({
   initialFocusSelector,
   themeSourceRef,
 }: ModalProps & { themeSourceRef: React.RefObject<HTMLSpanElement> }) {
+  const [layerOrder, setLayerOrder] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null!);
   const headerId = useId();
   const bodyId = useId();
@@ -90,7 +91,7 @@ function ModalContent({
 
   // Focus trap when open
   // Escape key to close; also determines ownership of Tab navigation.
-  const isTopLayer = useEscapeKey(() => { if (dismissOnEscape) handleClose('escape'); }, open);
+  const isTopLayer = useEscapeKey(() => { if (dismissOnEscape) handleClose('escape'); }, open, setLayerOrder);
   useFocusTrap(panelRef, open, isTopLayer, initialFocusSelector);
 
   // Click outside to close
@@ -106,6 +107,7 @@ function ModalContent({
         ref={modalRootRef}
         // Scope + layout shell (no Tailwind)
         className="tmbk-theme tmbk-modal"
+        style={{ ['--tmbk-layer-offset' as string]: layerOrder * 2 }}
       >
         {/* Backdrop */}
         <div
