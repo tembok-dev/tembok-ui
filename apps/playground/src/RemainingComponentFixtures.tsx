@@ -63,14 +63,14 @@ export function RemainingComponentFixtures() {
       <div className="playground-fixture-fields">
         <InputField label="Project name" description="A standard controlled input." placeholder="Enter name"
           value={name} onChange={setName} required />
-        <InputField label="Validation example" description="Toggle error state." value={name}
-          onChange={setName} error={invalid ? 'A valid project name is required.' : undefined} />
+        <InputField label="Validation example" description="Use the button below to preview the validation message." value={name}
+          onChange={setName} error={invalid ? 'Enter a project name to continue.' : undefined} />
         <InputField label="Suggested category" placeholder="Try 'de'" value={suggestion}
           onChange={setSuggestion} suggestionsLoader={loadSuggestions}
           onSuggestionSelect={item => setSuggestion(item.label)} />
         <InputField label="Disabled input" value="Unavailable" onChange={() => {}} disabled />
       </div>
-      <Button size="sm" intent="neutral" onClick={() => setInvalid(v => !v)}>Toggle error state</Button>
+      <Button size="sm" intent="neutral" onClick={() => setInvalid(v => !v)}>{invalid ? "Clear validation error" : "Show validation error"}</Button>
     </div>
 
     <div className="playground-fixture-block">
