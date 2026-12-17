@@ -28,6 +28,7 @@ export function Playground() {
   const [showcaseTheme, setShowcaseTheme] = useState<'light' | 'dark'>('light');
   const [themePreset, setThemePreset] = useState<'neutral' | 'tembok'>('neutral');
   const [showcaseRadius, setShowcaseRadius] = useState(12);
+  const [controlRadius, setControlRadius] = useState(8);
   const [showcaseMotion, setShowcaseMotion] = useState(true);
   const [primaryColor, setPrimaryColor] = useState('#475569');
   const [section, setSection] = useState<'buttons' | 'overlays' | 'surfaces' | 'components'>('buttons');
@@ -40,7 +41,7 @@ export function Playground() {
   const [lastDismissal, setLastDismissal] = useState('none');
 
   return (
-    <div className="playground" data-showcase-theme={showcaseTheme} data-preset={themePreset} data-motion={showcaseMotion ? "on" : "off"} style={{ ["--tmbk-radius-surface" as string]: `${showcaseRadius}px`, ["--tmbk-primary" as string]: primaryColor, ["--tmbk-primary-fg" as string]: primaryForeground(primaryColor), ["--tmbk-ring" as string]: `${primaryColor}66`, ["--tmbk-motion-fast" as string]: showcaseMotion ? "140ms" : "0ms", ["--tmbk-motion-normal" as string]: showcaseMotion ? "220ms" : "0ms" }}>
+    <div className="playground" data-showcase-theme={showcaseTheme} data-preset={themePreset} data-motion={showcaseMotion ? "on" : "off"} style={{ ["--tmbk-radius-surface" as string]: `${showcaseRadius}px`, ["--tmbk-radius-control" as string]: `${controlRadius}px`, ["--tmbk-primary" as string]: primaryColor, ["--tmbk-primary-fg" as string]: primaryForeground(primaryColor), ["--tmbk-ring" as string]: `${primaryColor}66`, ["--tmbk-motion-fast" as string]: showcaseMotion ? "140ms" : "0ms", ["--tmbk-motion-normal" as string]: showcaseMotion ? "220ms" : "0ms" }}>
       <header className="playground-header">
         <div><strong>Tembok UI</strong><span>React playground · local source</span></div>
         <nav aria-label="Playground sections">
