@@ -30,15 +30,16 @@
 
 /* Base input */
 :where(.tmbk-theme .tmbk-input, .tmbk-input.tmbk-theme) {
-  --field-bg: var(--tmbk-input-bg, #ffffff);
-  --field-fg: var(--tmbk-input-fg, #111827);
-  --field-bd: var(--tmbk-input-border, #d1d5db); /* neutral-300 */
-  --field-placeholder: var(--tmbk-input-placeholder, #9ca3af); /* neutral-400 */
+  --field-bg: var(--tmbk-input-bg, var(--tmbk-bg-light, #ffffff));
+  --field-fg: var(--tmbk-input-fg, var(--tmbk-fg, #111827));
+  --field-bd: var(--tmbk-input-border, var(--tmbk-control-border, #767676)); /* neutral-300 */
+  --field-placeholder: var(--tmbk-input-placeholder, var(--tmbk-fg-muted, #6b7280)); /* neutral-400 */
   --field-ring: var(--tmbk-ring, rgba(14, 165, 233, 0.4)); /* sky-500/40 */
 
   display: block;
   width: 100%;
-  border-radius: 0.5rem; /* rounded-lg */
+  box-sizing: border-box;
+  border-radius: var(--tmbk-radius-control, .5rem);
   border-width: 1px;
   border-style: solid;
   border-color: var(--field-bd);
@@ -91,18 +92,15 @@
 /* Error state */
 :where(.tmbk-theme .tmbk-input--error,
        .tmbk-input.tmbk-theme.tmbk-input--error) {
-  --field-bg: #ffffff;
-  --field-fg: #7f1d1d; /* red-900-ish */
-  --field-bd: #ef4444; /* red-500 */
-  --field-placeholder: #fca5a5; /* red-300/400 hybrid */
+  --field-bd: var(--tmbk-error-text, #b91c1c);
   border-color: var(--field-bd);
   color: var(--field-fg);
 }
 
 /* Error + focus ring */
-:where(.tmbk-theme .tmbk-input--error.tmbk-input--focused,
-       .tmbk-input.tmbk-theme.tmbk-input--error.tmbk-input--focused) {
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4); /* red-500/40 */
+:where(.tmbk-theme .tmbk-input--error:focus-visible,
+       .tmbk-input.tmbk-theme.tmbk-input--error:focus-visible) {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tmbk-error-text, #b91c1c) 35%, transparent); /* red-500/40 */
 }
 
 /* Description text */
@@ -113,10 +111,11 @@
 }
 
 /* Error text */
-:where(.tmbk-theme .tmbk-field-error, .tmbk-field-error.tmbk-theme) {
-  font-size: 0.6875rem;
-  line-height: 1.3;
-  color: var(--tmbk-danger, #dc2626); /* red-600 */
+.tmbk-field .tmbk-field-error {
+  font-size: .75rem;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--tmbk-error-text, #b91c1c);
 }
 
 /* =========================================================
@@ -128,8 +127,8 @@
   inset-inline: 0; /* left-0 right-0 */
   z-index: 30;
   margin-top: 0.25rem; /* mt-1 */
-  border-radius: 0.5rem;
-  border: 1px solid var(--tmbk-border-subtle, #e5e7eb); /* neutral-200 */
+  border-radius: var(--tmbk-radius-surface, .75rem);
+  border: 1px solid var(--tmbk-surface-border, var(--tmbk-border)); /* neutral-200 */
   background-color: var(--tmbk-surface, #ffffff);
   box-shadow:
     0 10px 15px -3px rgba(15, 23, 42, 0.2),
@@ -173,8 +172,8 @@
 /* Active row */
 :where(.tmbk-theme .tmbk-suggest-row[data-active="true"],
        .tmbk-suggest-row.tmbk-theme[data-active="true"]) {
-  background-color: color-mix(in oklab, var(--tmbk-primary, #0ea5e9) 8%, #f0f9ff);
-  color: color-mix(in oklab, var(--tmbk-primary, #0ea5e9) 70%, #0f172a);
+  background-color: color-mix(in oklab, var(--tmbk-primary) 12%, var(--tmbk-surface));
+  color: var(--tmbk-fg);
 }
 
 /* Usage badge (small right text) */
@@ -185,8 +184,8 @@
 
 /* "Create new" row (border-top) */
 :where(.tmbk-theme .tmbk-suggest-row--create, .tmbk-suggest-row--create.tmbk-theme) {
-  border-top: 1px solid color-mix(in oklab, var(--tmbk-primary, #0ea5e9) 15%, #e0f2fe);
-  color: color-mix(in oklab, var(--tmbk-primary, #0ea5e9) 80%, #0f172a);
+  border-top: 1px solid var(--tmbk-border);
+  color: var(--tmbk-fg);
 }
 
 /* Pill with the term "…” */
@@ -196,12 +195,12 @@
   padding: 0.125rem 0.25rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 0.6875rem;
-  background-color: color-mix(in oklab, var(--tmbk-primary, #0ea5e9) 10%, #f0f9ff);
-  color: color-mix(in oklab, var(--tmbk-primary, #0ea5e9) 75%, #0f172a);
+  background-color: color-mix(in oklab, var(--tmbk-primary) 10%, var(--tmbk-surface));
+  color: var(--tmbk-fg);
 }
 
 /* Helper line "Nueva opción..." */
 :where(.tmbk-theme .tmbk-suggest-helper, .tmbk-suggest-helper.tmbk-theme) {
   font-size: 0.625rem;
-  color: color-mix(in oklab, var(--tmbk-primary, #0ea5e9) 70%, #0284c7);
+  color: var(--tmbk-fg-muted);
 }
