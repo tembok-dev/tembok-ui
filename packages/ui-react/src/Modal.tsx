@@ -6,12 +6,14 @@ import { Portal } from './utils/Portal';
 import { cx } from './utils/variants';
 import { useFocusTrap } from './hooks/useFocusTrap';
 import { useEscapeKey } from './hooks/useEscapeKey';
-import { useClickOutside } from './hooks/useClickOutside';
+import { useLayerOutside } from './hooks/useLayerOutside';
 import { usePortalTheme } from './hooks/usePortalTheme';
 import { useBodyScrollLock } from './hooks/useBodyScrollLock';
 
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
+
+export type ModalChangeReason = 'escape' | 'outside';
 
 export interface ModalProps {
   /** Preset panel width. Defaults to md, preserving the existing 560px width. */
@@ -21,7 +23,11 @@ export interface ModalProps {
   /** Controlled visibility; content is portaled only while open. */
   open: boolean;
   /** Called when Escape, outside click or a consumer action requests a state change. */
-  onOpenChange: (open: boolean) => void;
+  onOpenChange: (open: boolean, reason: ModalChangeReason) => void;
+  /** Blocks implicit Escape and outside dismissal while work is pending. */
+  busy?: boolean;
+  /** Whether Escape requests dismissal. Defaults to true. */
+  dismissOnEscape?: boolean;
   children: ReactNode;
   /** Optional header, typically a semantic heading used as accessible name. */
   header?: ReactNode;
@@ -67,6 +73,8 @@ function ModalContent({
   width,
   role = 'dialog',
   dismissOnOutsideClick = true,
+  dismissOnEscape = true,
+  busy = false,
   initialFocusSelector,
   themeSourceRef,
 }: ModalProps & { themeSourceRef: React.RefObject<HTMLSpanElement> }) {
@@ -76,17 +84,19 @@ function ModalContent({
   const modalRootRef = useRef<HTMLDivElement>(null!);
   usePortalTheme(modalRootRef, () => themeSourceRef.current, open);
 
-  const handleClose = useCallback(() => {
-    onOpenChange(false);
-  }, [onOpenChange]);
+  const handleClose = useCallback((reason: ModalChangeReason) => {
+    if (!busy) onOpenChange(false, reason);
+  }, [onOpenChange, busy]);
 
   // Focus trap when open
   // Escape key to close; also determines ownership of Tab navigation.
-  const isTopLayer = useEscapeKey(handleClose, open);
+  const isTopLayer = useEscapeKey(() => { if (dismissOnEscape) handleClose('escape'); }, open);
   useFocusTrap(panelRef, open, isTopLayer, initialFocusSelector);
 
   // Click outside to close
-  useClickOutside(panelRef, () => { if (isTopLayer()) handleClose(); }, open && dismissOnOutsideClick);
+  useLayerOutside(open && dismissOnOutsideClick && !busy, isTopLayer,
+    event => !!panelRef.current && !panelRef.current.contains(event.target as Node),
+    () => handleClose('outside'));
 
   useBodyScrollLock(open);
 
@@ -108,6 +118,7 @@ function ModalContent({
           ref={panelRef}
           role={role}
           aria-modal="true"
+          aria-busy={busy || undefined}
           {...(header ? { 'aria-labelledby': headerId } : {})}
           {...(children ? { 'aria-describedby': bodyId } : {})}
           tabIndex={-1}
