@@ -1,22 +1,29 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-/** An internal registry for Escape/outside dismissal priority.
- * Last activated layer receives Escape; underlying layers remain untouched.
- */
-const layers: symbol[] = [];
-export function isTopDismissLayer(id: symbol): boolean {
-  return layers[layers.length - 1] === id;
+/** One activation registry for dismissal and optional visual stacking. */
+type Entry = { id: symbol; onOrder?: (index: number) => void };
+const layers: Entry[] = [];
+
+function notifyOrder() {
+  layers.forEach((layer, index) => layer.onOrder?.(index));
 }
 
-export function useDismissLayer(active: boolean) {
+export function isTopDismissLayer(id: symbol): boolean {
+  return layers[layers.length - 1]?.id === id;
+}
+
+export function useDismissLayer(active: boolean, onOrder?: (index: number) => void) {
   const id = useRef(Symbol('tembok-overlay')).current;
   useEffect(() => {
     if (!active) return;
-    layers.push(id);
+    const entry = { id, onOrder };
+    layers.push(entry);
+    notifyOrder();
     return () => {
-      const index = layers.lastIndexOf(id);
+      const index = layers.indexOf(entry);
       if (index !== -1) layers.splice(index, 1);
+      notifyOrder();
     };
-  }, [active, id]);
+  }, [active, id, onOrder]);
   return useCallback(() => isTopDismissLayer(id), [id]);
 }
