@@ -23,6 +23,33 @@ describe('core component stability', () => {
     actEnvironment.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
   });
 
+  it('uses native required validation and associates actionable error text', () => {
+    act(() => root.render(<InputField label="Project" required value="" onChange={() => {}}
+      error="Enter a project name to continue." />));
+    const input = host.querySelector('input')!;
+    const message = host.querySelector('.tmbk-field-error')!;
+    expect(input.required).toBe(true);
+    expect(input.checkValidity()).toBe(false);
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe(message.id);
+    expect(message.textContent).toBe('Enter a project name to continue.');
+  });
+
+  it('uses English suggestion labels by default and supports overrides', async () => {
+    const loader = async () => [{ slug: 'design', label: 'Design' }];
+    const render = (create?: string) => act(() => root.render(
+      <InputField value="de" onChange={() => {}} suggestionsLoader={loader}
+        suggestionLabels={create ? { create } : undefined} />
+    ));
+    render();
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 200)); });
+    expect(host.textContent).toContain('Create');
+    expect(host.textContent).toContain('Add a new option');
+    expect(host.textContent).toContain('Design');
+    render('Crear');
+    expect(host.textContent).toContain('Crear');
+  });
+
   it('accepts JSX adornments and keeps generated IDs stable across explicit ID changes (#62, #63)', () => {
     const render = (id?: string) => act(() => root.render(
       <InputField id={id} label="Search" description="Help" error="Error"
