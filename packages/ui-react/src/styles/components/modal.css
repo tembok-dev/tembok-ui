@@ -14,7 +14,8 @@
     place-items: center;
     pointer-events: auto;
     padding: 16px;
-    z-index: var(--modal-z, 2147483646);
+    --tmbk-managed-z: calc(var(--tmbk-layer-base) + var(--tmbk-layer-offset, 0));
+    z-index: var(--tmbk-managed-z, var(--modal-z, 2147483646));
 }
 
 /* Panel */
