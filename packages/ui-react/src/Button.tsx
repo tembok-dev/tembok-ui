@@ -115,7 +115,6 @@ export function Button<E extends ElementType = 'button'>({
     <Component
       className={buttonClass}
       {...dataAttrs}
-      aria-disabled={disabled || undefined} // Booleanish solo en no-button
       {...props}
       {...(disabled ? {
         'aria-disabled': true,
