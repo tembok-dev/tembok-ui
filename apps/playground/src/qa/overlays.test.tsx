@@ -568,7 +568,7 @@ describe('manual QA follow-ups', () => {
     const originalPadding = body.style.paddingInlineEnd;
     const root = document.documentElement;
     const originalGutter = root.style.getPropertyValue('scrollbar-gutter');
-    const width = vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(window.innerWidth - 16);
+    const originalPriority = root.style.getPropertyPriority('scrollbar-gutter');
     const rect = vi.spyOn(body, 'getBoundingClientRect').mockImplementation(() => {
       const w = body.style.overflow === 'hidden' ? window.innerWidth : window.innerWidth - 16;
       return new DOMRect(0, 0, w, 600);
@@ -576,6 +576,7 @@ describe('manual QA follow-ups', () => {
     try {
       body.style.overflow = 'auto';
       body.style.paddingInlineEnd = '4px';
+      root.style.setProperty('scrollbar-gutter', 'stable');
       function Fixture({ second }: { second: boolean }) {
         return <><Modal open onOpenChange={() => {}}>First</Modal>
           <Modal open={second} onOpenChange={() => {}}>Second</Modal></>;
@@ -583,15 +584,17 @@ describe('manual QA follow-ups', () => {
       await render(<Fixture second={false} />);
       expect(body.style.overflow).toBe('hidden');
       expect(body.style.paddingInlineEnd).toBe('20px');
+      expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('auto');
       await render(<Fixture second />);
       expect(body.style.paddingInlineEnd).toBe('20px');
       await render(<></>);
       expect(body.style.overflow).toBe('auto');
       expect(body.style.paddingInlineEnd).toBe('4px');
-      expect(root.style.getPropertyValue('scrollbar-gutter')).toBe(originalGutter);
+      expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('stable');
     } finally {
       await render(<></>);
-      width.mockRestore();
+      if (originalGutter) root.style.setProperty('scrollbar-gutter', originalGutter, originalPriority);
+      else root.style.removeProperty('scrollbar-gutter');
       rect.mockRestore();
       body.style.overflow = originalOverflow;
       body.style.paddingInlineEnd = originalPadding;
