@@ -516,3 +516,47 @@ describe('interaction stability sprint', () => {
     expect(document.querySelector('.tmbk-sidebar')?.getAttribute('data-open')).toBe('false');
   });
 });
+
+describe('semantic visual layer slots (#14)', () => {
+  const offset = (selector: string) => document.querySelector<HTMLElement>(selector)?.style.getPropertyValue('--tmbk-layer-offset');
+
+  it('assigns adjacent slots in activation order and compacts on close', async () => {
+    function Fixture() {
+      const [sidebar, setSidebar] = useState(true);
+      const [modal, setModal] = useState(false);
+      return <>
+        <SideBar open={sidebar} onOpenChange={setSidebar}>
+          <Button onClick={() => setModal(true)}>Open dialog</Button>
+        </SideBar>
+        <Modal open={modal} onOpenChange={setModal}>
+          <Dropdown trigger={<Button>Menu</Button>}><MenuItem>Action</MenuItem></Dropdown>
+          <Button onClick={() => setSidebar(false)}>Close underlying sidebar</Button>
+        </Modal>
+      </>;
+    }
+    await render(<Fixture />);
+    expect(offset('.tmbk-sidebar-overlay')).toBe('0');
+    expect(offset('.tmbk-sidebar')).toBe('0');
+    await click(findButton('Open dialog'));
+    expect(offset('.tmbk-modal')).toBe('2');
+    await click(findButton('Menu'));
+    expect(offset('.tmbk-dropdown')).toBe('4');
+    await key('Escape');
+    expect(document.querySelector('.tmbk-dropdown')).toBeNull();
+    await click(findButton('Close underlying sidebar'));
+    expect(offset('.tmbk-modal')).toBe('0');
+    await click(findButton('Menu'));
+    expect(offset('.tmbk-dropdown')).toBe('2');
+  });
+
+  it('preserves explicit z-index and identifies nested legacy popovers', async () => {
+    await render(<Modal open onOpenChange={() => {}}>
+      <Dropdown zIndex={9000} trigger={<Button>Menu</Button>}><MenuItem>Action</MenuItem></Dropdown>
+    </Modal>);
+    await click(findButton('Menu'));
+    const panel = document.querySelector<HTMLElement>('.tmbk-dropdown')!;
+    expect(panel.style.zIndex).toBe('9000');
+    expect(panel.hasAttribute('data-tmbk-nested')).toBe(true);
+    expect(offset('.tmbk-dropdown')).toBe('2');
+  });
+});
