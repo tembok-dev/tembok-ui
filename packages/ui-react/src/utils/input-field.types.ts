@@ -8,7 +8,7 @@ export type InputSuggestion = {
 
 export type InputFieldProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  "value" | "onChange"
+  "value" | "onChange" | "prefix"
 > & {
   /** Text label associated with the input. */
   label?: string;
