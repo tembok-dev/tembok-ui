@@ -11,7 +11,7 @@ Headless React UI components for the Tembok Design System - automatically styled
 No Tailwind configuration. No CSS imports.
 Just install and use.
 
-Current published release baseline: 0.0.23. Unreleased changes below require a newer build.
+Package documentation targets version 0.0.24. Check the npm registry for the currently published version before using new APIs.
 You can install prerelease builds using the @next tag if needed.
 
 --------------------------------------------------------------------
@@ -26,7 +26,7 @@ npm install @tembok/ui-react@next
 
 --------------------------------------------------------------------
 
-## Setup and product themes (source, unreleased)
+## Setup and product themes
 
 Components ship with inherited, neutral slate defaults. No theme provider or `.tmbk-theme` wrapper is needed for basic Button, IconButton, Modal or Popover usage. Existing `.tmbk-theme` classes remain supported, but no longer reset application color tokens on each component.
 
@@ -49,7 +49,7 @@ Common tokens: `--tmbk-primary`, `--tmbk-primary-fg`, `--tmbk-bg`, `--tmbk-bg-li
 
 `tone="red" | "lime" | "cyan" | "ink"` remains available for deliberate Tembok brand color choices. The generic default is now neutral.
 
-**Portaled components (source behavior, pending release):** Modal, Popover and Dropdown render outside the local DOM tree but now copy documented semantic CSS tokens from their opening location into their portaled root. No theme provider or manual document.body styling is needed. App-specific scopes and nested themes work when the triggering element is inside the intended scope.
+**Portaled components:** Modal, Popover and Dropdown render outside the local DOM tree but now copy documented semantic CSS tokens from their opening location into their portaled root. No theme provider or manual document.body styling is needed. App-specific scopes and nested themes work when the triggering element is inside the intended scope.
 
 ```tsx
 <div className="my-product">
@@ -326,7 +326,7 @@ export default function Example() {
 }
 ```
 
-Keyboard behavior (unreleased): opening a menu with Enter/Space on a native button, pointer activation, or ArrowDown focuses its first enabled visible action; ArrowUp opens at the last action. Arrows wrap, Home/End jump, Enter/Space activate, Escape returns focus, and Tab/Shift+Tab dismiss and permit normal traversal from the opener. Menu actions are managed programmatically rather than individually tabbable. Prefer `MenuItem` for explicit semantics. Rich form inputs belong in a regular Popover, not a menu.
+Keyboard behavior: opening a menu with Enter/Space on a native button, pointer activation, or ArrowDown focuses its first enabled visible action; ArrowUp opens at the last action. Arrows wrap, Home/End jump, Enter/Space activate, Escape returns focus, and Tab/Shift+Tab dismiss and permit normal traversal from the opener. Menu actions are managed programmatically rather than individually tabbable. Prefer `MenuItem` for explicit semantics. Rich form inputs belong in a regular Popover, not a menu.
 
 ### Popover
 
@@ -344,7 +344,7 @@ export default function Example() {
 }
 ```
 
-### Controlled Popover and context menus (unreleased)
+### Controlled Popover and context menus
 
 `Popover` and `Dropdown` support the same optional controlled behavior:
 
@@ -485,7 +485,7 @@ Dark mode activates automatically via .dark or [data-theme="dark"].
 MIT (c) 2025 Tembok Dev
 
 
-## Semantic overlay layers (unreleased)
+## Semantic overlay layers
 
 By default the library retains its legacy z-index behavior. For a new application, opt in once at the **document root** so body-level portals all share the same base:
 
