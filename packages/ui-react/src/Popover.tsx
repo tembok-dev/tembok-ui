@@ -113,6 +113,7 @@ export function Popover({
   zIndex,
   scrollMaxHeight,
 }: PopoverProps) {
+  const [layerOrder, setLayerOrder] = useState(0);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = open ?? internalOpen;
   const changeOpen = useCallback((next: boolean, reason: PopoverChangeReason) => {
@@ -155,10 +156,10 @@ export function Popover({
   // A child surface is portaled outside its parent's stacking context.
   // Raise only nested surfaces, leaving standalone z-index behavior unchanged.
   useLayoutEffect(() => {
-    if (!isOpen || !panelRef.current || zIndex != null) return;
+    if (!isOpen || !panelRef.current) return;
     const anchor = triggerRef.current ?? anchorElement;
     const nested = anchor?.closest('.tmbk-modal, .tmbk-sidebar');
-    if (nested) panelRef.current.style.zIndex = '2147483647';
+    panelRef.current.toggleAttribute('data-tmbk-nested', !!nested);
   }, [isOpen, zIndex, anchorElement]);
 
   // When a Popover opens inside a modal/sidebar, keyboard interaction belongs
@@ -196,7 +197,7 @@ export function Popover({
   // Positioning engine (kept as-is)
   usePosition({ triggerRef, anchorRect, anchorElement, panelRef, arrowRef, side, align, offset, edgePad, isOpen });
 
-  const isTopLayer = useEscapeKey(closeWithFocusReturn, isOpen);
+  const isTopLayer = useEscapeKey(closeWithFocusReturn, isOpen, setLayerOrder);
   useLayerOutside(isOpen && openOn === "click", isTopLayer, event => {
     const target = event.target as Node | null;
     return !!panelRef.current && !panelRef.current.contains(target) &&
@@ -338,6 +339,7 @@ export function Popover({
 
   // CSS variable overrides to avoid style bleeding
   const variableOverrides: React.CSSProperties = {
+    ['--tmbk-layer-offset' as string]: layerOrder * 2,
     ...(bgColor ? { ["--tmbk-bg" as any]: bgColor } : null),
     ...(textColor ? { ["--tmbk-fg" as any]: textColor } : null),
     ...(borderColor ? { ["--tmbk-border" as any]: borderColor } : null),
