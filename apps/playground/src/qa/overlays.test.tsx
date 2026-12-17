@@ -560,3 +560,41 @@ describe('semantic visual layer slots (#14)', () => {
     expect(offset('.tmbk-dropdown')).toBe('2');
   });
 });
+
+describe('manual QA follow-ups', () => {
+  it('compensates for a disappearing scrollbar once and restores original styles', async () => {
+    const body = document.body;
+    const originalOverflow = body.style.overflow;
+    const originalPadding = body.style.paddingInlineEnd;
+    const root = document.documentElement;
+    const originalGutter = root.style.getPropertyValue('scrollbar-gutter');
+    const width = vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(window.innerWidth - 16);
+    const rect = vi.spyOn(body, 'getBoundingClientRect').mockImplementation(() => {
+      const w = body.style.overflow === 'hidden' ? window.innerWidth : window.innerWidth - 16;
+      return new DOMRect(0, 0, w, 600);
+    });
+    try {
+      body.style.overflow = 'auto';
+      body.style.paddingInlineEnd = '4px';
+      function Fixture({ second }: { second: boolean }) {
+        return <><Modal open onOpenChange={() => {}}>First</Modal>
+          <Modal open={second} onOpenChange={() => {}}>Second</Modal></>;
+      }
+      await render(<Fixture second={false} />);
+      expect(body.style.overflow).toBe('hidden');
+      expect(body.style.paddingInlineEnd).toBe('20px');
+      await render(<Fixture second />);
+      expect(body.style.paddingInlineEnd).toBe('20px');
+      await render(<></>);
+      expect(body.style.overflow).toBe('auto');
+      expect(body.style.paddingInlineEnd).toBe('4px');
+      expect(root.style.getPropertyValue('scrollbar-gutter')).toBe(originalGutter);
+    } finally {
+      await render(<></>);
+      width.mockRestore();
+      rect.mockRestore();
+      body.style.overflow = originalOverflow;
+      body.style.paddingInlineEnd = originalPadding;
+    }
+  });
+});
