@@ -200,7 +200,7 @@ export function Popover({
   useLayerOutside(isOpen && openOn === "click", isTopLayer, event => {
     const target = event.target as Node | null;
     return !!panelRef.current && !panelRef.current.contains(target) &&
-      !triggerRef.current?.contains(target) && !anchorElement?.contains(target);
+      !triggerRef.current?.contains(target);
   }, handleClose);
 
   const focusMenuOpener = () => {
