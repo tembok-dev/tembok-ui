@@ -52,6 +52,12 @@
     pointer-events: none;
 }
 
+/* Guarded polymorphic buttons must receive events to suppress activation. */
+:where(.tmbk-btn[data-tmbk-disabled="true"]) {
+    pointer-events: auto;
+    cursor: default;
+}
+
 /* Intents */
 :where(.tmbk-theme .tmbk-btn[data-intent="primary"], .tmbk-btn.tmbk-theme[data-intent="primary"]) {
     --btn-bg: var(--tmbk-primary);
