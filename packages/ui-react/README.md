@@ -11,7 +11,7 @@ Headless React UI components for the Tembok Design System - automatically styled
 No Tailwind configuration. No CSS imports.
 Just install and use.
 
-Current package source: 0.0.22 (pending npm publication; install the latest published version for production)
+Current published release baseline: 0.0.23. Unreleased changes below require a newer build.
 You can install prerelease builds using the @next tag if needed.
 
 --------------------------------------------------------------------
@@ -122,7 +122,7 @@ For consequential confirmation prompts, use `AlertDialog`; for custom content an
 </AlertDialog>
 ```
 
-The default width is the Modal `sm` preset (400px), but `size` and `width` remain available. A Cancel button is recommended for destructive actions and receives initial focus when supplied. Backdrop clicks do not dismiss an AlertDialog; Escape still does. No action is automatically invoked or closed by the component. If confirmation is asynchronous, the consumer decides when to call `onOpenChange(false)`.
+The default width is the Modal `sm` preset (400px), but `size` and `width` remain available. A Cancel button is recommended for destructive actions and receives initial focus when supplied. Backdrop clicks do not dismiss an AlertDialog; Escape still does. No action is automatically invoked or closed by the component. For async confirmation, pass `busy={isSubmitting}` to block implicit Escape dismissal and set `aria-busy`. The consumer still owns the action buttons, their disabled states and controlled visibility. Set `dismissOnEscape={false}` to block Escape independently.
 
 ### Accessible custom primary colors
 
@@ -189,6 +189,8 @@ export function SettingsDialog() {
 - On narrow or short screens, the panel stays within the viewport and the body scrolls independently.
 - Existing `--tmbk-modal-width` CSS overrides remain supported; setting `width` takes precedence.
 - Background document scrolling is locked while the dialog is open.
+- `busy` blocks implicit Escape and outside dismissal while retaining focus containment. `dismissOnEscape` and `dismissOnOutsideClick` allow independent policies (default true).
+- `onOpenChange(false, reason)` reports `escape` or `outside`. Existing single-argument handlers remain supported. Programmatic close is consumer-owned.
 
 ### Toast
 
@@ -324,6 +326,8 @@ export default function Example() {
 }
 ```
 
+Keyboard behavior (unreleased): opening a menu with Enter/Space on a native button, pointer activation, or ArrowDown focuses its first enabled visible action; ArrowUp opens at the last action. Arrows wrap, Home/End jump, Enter/Space activate, Escape returns focus, and Tab/Shift+Tab dismiss and permit normal traversal from the opener. Menu actions are managed programmatically rather than individually tabbable. Prefer `MenuItem` for explicit semantics. Rich form inputs belong in a regular Popover, not a menu.
+
 ### Popover
 
 Floating panel attached to any trigger. Panels unmount on close; Escape returns keyboard focus to the trigger if focus is inside. Explicit `side` values are preferred directions, not strict placement guarantees.
@@ -359,7 +363,7 @@ const [point, setPoint] = useState({ x: 0, y: 0 });
   open={open}
   onOpenChange={(next, reason) => {
     setOpen(next);
-    // reason: "trigger" | "hover" | "outside" | "escape" | "select"
+    // reason: "trigger" | "hover" | "outside" | "escape" | "select" | "tab"
   }}
   anchorRect={point}
   ariaLabel="Context actions"
@@ -373,7 +377,8 @@ const [point, setPoint] = useState({ x: 0, y: 0 });
 - `anchorRect` accepts x/y and optional width/height; `anchorElement` is also supported. They reuse collision positioning, with `anchorRect` taking precedence.
 - A triggerless controlled menu should supply an accessible `ariaLabel`. It focuses its first action when opened and restores the previous focused control on Escape where possible.
 - Pointer-outside dismissal does not move focus back to the opener.
-- Coordinated nested Escape/outside dismissal and shared layer stacks are **not** solved by this API addition; see #4.
+- Library overlays share a top-active dismissal stack and pointerdown event. One outside gesture dismisses only the top eligible surface. A top layer that blocks dismissal also protects underlying surfaces. This does not coordinate independent application-level listeners or replace the existing CSS z-index policy (#14).
+- Trigger click and keydown callbacks run before internal menu behavior; call `preventDefault()` to veto the internal action.
 
 ### SideBar
 
