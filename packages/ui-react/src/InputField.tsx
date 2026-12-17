@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { variants, cx } from "./utils/variants"; // or your internal cx helper
 import { InputFieldProps, InputSuggestion } from "./utils/input-field.types";
-export type { InputFieldProps, InputSuggestion } from "./utils/input-field.types";
+export type { InputFieldProps, InputSuggestion, InputSuggestionLabels } from "./utils/input-field.types";
 
 // InputField.tsx (or whatever file)
 // import cx + variants like in Button
@@ -66,6 +66,7 @@ export function InputField({
   value,
   onChange,
   suggestionsLoader,
+  suggestionLabels,
   onSuggestionSelect,
   wrapperClassName,
   inputClassName,
@@ -360,6 +361,7 @@ export function InputField({
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           disabled={disabled}
+          required={required}
           role={hasSuggestionsFeature ? "combobox" : undefined}
           aria-autocomplete={hasSuggestionsFeature ? "list" : undefined}
           aria-expanded={hasSuggestionsFeature ? showDropdown : undefined}
@@ -384,7 +386,7 @@ export function InputField({
           <div id={listboxId} role="listbox" className={dropdownClasses}>
             {isLoading && (
               <div role="presentation" className="tmbk-suggest-loading">
-                Cargando sugerencias…
+                {suggestionLabels?.loading ?? "Loading suggestions…"}
               </div>
             )}
 
@@ -427,20 +429,20 @@ export function InputField({
                 onClick={handleCreateClick}
               >
                 <span>
-                  Crear
+                  {suggestionLabels?.create ?? "Create"}
                   <span className="tmbk-suggest-pill">
                     “{trimmed}”
                   </span>
                 </span>
                 <span className="tmbk-suggest-helper">
-                  Nueva opción para este campo
+                  {suggestionLabels?.createDescription ?? "Add a new option"}
                 </span>
               </button>
             )}
 
             {!isLoading && !suggestions.length && !showCreateOption && (
               <div className="tmbk-suggest-empty">
-                Sin sugerencias
+                {suggestionLabels?.empty ?? "No suggestions"}
               </div>
             )}
           </div>
@@ -467,6 +469,7 @@ export function InputField({
         <p
           id={errorId}
           className="tmbk-field-error"
+          aria-live="polite"
         >
           {error}
         </p>
