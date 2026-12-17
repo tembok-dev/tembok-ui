@@ -380,3 +380,224 @@ describe('React overlay regressions', () => {
     expect(document.activeElement).toBe(opener);
   });
 });
+
+describe('interaction stability sprint', () => {
+  async function press(target: HTMLElement, keyName: string, shiftKey = false) {
+    const event = new KeyboardEvent('keydown', { key: keyName, shiftKey, bubbles: true, cancelable: true });
+    await act(async () => { target.dispatchEvent(event); });
+    return event;
+  }
+  async function pointer(target: HTMLElement) {
+    await act(async () => {
+      target.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
+    });
+  }
+
+  it('navigates enabled menu items, wraps, activates and returns focus (#60)', async () => {
+    const action = vi.fn();
+    await render(<Dropdown trigger={<Button>Commands</Button>}>
+      <MenuItem keepOpen>First</MenuItem>
+      <MenuItem disabled>Unavailable</MenuItem>
+      <MenuItem hidden>Hidden</MenuItem>
+      <MenuItem onClick={action}>Last</MenuItem>
+    </Dropdown>);
+    const trigger = findButton('Commands');
+    trigger.focus();
+    expect((await press(trigger, 'ArrowDown')).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(findButton('First'));
+    await press(findButton('First'), 'ArrowDown');
+    expect(document.activeElement).toBe(findButton('Last'));
+    await press(findButton('Last'), 'ArrowDown');
+    expect(document.activeElement).toBe(findButton('First'));
+    await press(findButton('First'), 'ArrowUp');
+    expect(document.activeElement).toBe(findButton('Last'));
+    await press(findButton('Last'), 'Home');
+    expect(document.activeElement).toBe(findButton('First'));
+    await press(findButton('First'), 'End');
+    expect(document.activeElement).toBe(findButton('Last'));
+    // jsdom does not synthesize native button activation from Enter.
+    await click(findButton('Last'));
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.tmbk-dropdown')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    await press(trigger, 'ArrowUp');
+    expect(document.activeElement).toBe(findButton('Last'));
+    await press(findButton('Last'), 'Escape');
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('reports Tab dismissal without preventing native traversal (#60)', async () => {
+    const reasons: string[] = [];
+    await render(<Dropdown trigger={<Button>Commands</Button>}
+      onOpenChange={(_, reason) => reasons.push(reason)}>
+      <MenuItem>First</MenuItem>
+    </Dropdown>);
+    await click(findButton('Commands'));
+    expect(document.activeElement).toBe(findButton('First'));
+    expect((await press(findButton('First'), 'Tab')).defaultPrevented).toBe(false);
+    expect(reasons.at(-1)).toBe('tab');
+    expect(document.querySelector('.tmbk-dropdown')).toBeNull();
+    expect(document.activeElement).toBe(findButton('Commands'));
+  });
+
+  it('does not intercept arrow keys inside a rich Popover input (#60)', async () => {
+    await render(<Popover trigger={<Button>Filter</Button>}><input aria-label="Search" /></Popover>);
+    await click(findButton('Filter'));
+    const input = document.querySelector<HTMLInputElement>('input[aria-label="Search"]')!;
+    input.focus();
+    expect((await press(input, 'ArrowDown')).defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('blocks implicit dismissal while busy, and reports the close reason when ready (#64)', async () => {
+    const change = vi.fn();
+    const fixture = (busy: boolean) => <Modal open busy={busy} onOpenChange={change}>
+      <Button>Save</Button>
+    </Modal>;
+    await render(fixture(true));
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-busy')).toBe('true');
+    await key('Escape');
+    await pointer(document.querySelector<HTMLElement>('.tmbk-overlay')!);
+    expect(change).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(findButton('Save'));
+    await render(fixture(false));
+    await pointer(document.querySelector<HTMLElement>('.tmbk-overlay')!);
+    expect(change).toHaveBeenLastCalledWith(false, 'outside');
+    await key('Escape');
+    expect(change).toHaveBeenLastCalledWith(false, 'escape');
+  });
+
+  it('keeps busy AlertDialog and underlying Modal open on Escape (#64)', async () => {
+    const parent = vi.fn();
+    const child = vi.fn();
+    await render(<Modal open onOpenChange={parent}>
+      <AlertDialog open busy title="Working" onOpenChange={child} confirmAction={<Button>Confirm</Button>}>
+        Please wait
+      </AlertDialog>
+    </Modal>);
+    await key('Escape');
+    expect(child).not.toHaveBeenCalled();
+    expect(parent).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="alertdialog"]')?.getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('does not cascade a single pointer gesture from Popover to Modal (#2, #4)', async () => {
+    function Fixture() {
+      const [open, setOpen] = useState(true);
+      return <Modal open={open} onOpenChange={setOpen}>
+        <Popover trigger={<Button>Nested</Button>}><Button>Action</Button></Popover>
+      </Modal>;
+    }
+    await render(<Fixture />);
+    await click(findButton('Nested'));
+    const backdrop = document.querySelector<HTMLElement>('.tmbk-overlay')!;
+    await pointer(backdrop);
+    expect(document.querySelector('.tmbk-popover')).toBeNull();
+    await act(async () => {
+      backdrop.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      backdrop.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(document.querySelector('.tmbk-modal')).not.toBeNull();
+    await pointer(backdrop);
+    expect(document.querySelector('.tmbk-modal')).toBeNull();
+  });
+
+  it('does not cascade a pointer gesture from Dropdown to SideBar (#2, #4)', async () => {
+    await render(<SideBar defaultOpen>
+      <Dropdown trigger={<Button>Commands</Button>}><MenuItem>Action</MenuItem></Dropdown>
+    </SideBar>);
+    await click(findButton('Commands'));
+    const backdrop = document.querySelector<HTMLElement>('.tmbk-sidebar-overlay')!;
+    await pointer(backdrop);
+    expect(document.querySelector('.tmbk-dropdown')).toBeNull();
+    await click(backdrop);
+    expect(document.querySelector('.tmbk-sidebar')?.getAttribute('data-open')).toBe('true');
+    await pointer(backdrop);
+    expect(document.querySelector('.tmbk-sidebar')?.getAttribute('data-open')).toBe('false');
+  });
+});
+
+describe('semantic visual layer slots (#14)', () => {
+  const offset = (selector: string) => document.querySelector<HTMLElement>(selector)?.style.getPropertyValue('--tmbk-layer-offset');
+
+  it('assigns adjacent slots in activation order and compacts on close', async () => {
+    function Fixture() {
+      const [sidebar, setSidebar] = useState(true);
+      const [modal, setModal] = useState(false);
+      return <>
+        <SideBar open={sidebar} onOpenChange={setSidebar}>
+          <Button onClick={() => setModal(true)}>Open dialog</Button>
+        </SideBar>
+        <Modal open={modal} onOpenChange={setModal}>
+          <Dropdown trigger={<Button>Menu</Button>}><MenuItem>Action</MenuItem></Dropdown>
+          <Button onClick={() => setSidebar(false)}>Close underlying sidebar</Button>
+        </Modal>
+      </>;
+    }
+    await render(<Fixture />);
+    expect(offset('.tmbk-sidebar-overlay')).toBe('0');
+    expect(offset('.tmbk-sidebar')).toBe('0');
+    await click(findButton('Open dialog'));
+    expect(offset('.tmbk-modal')).toBe('2');
+    await click(findButton('Menu'));
+    expect(offset('.tmbk-dropdown')).toBe('4');
+    await key('Escape');
+    expect(document.querySelector('.tmbk-dropdown')).toBeNull();
+    await click(findButton('Close underlying sidebar'));
+    expect(offset('.tmbk-modal')).toBe('0');
+    await click(findButton('Menu'));
+    expect(offset('.tmbk-dropdown')).toBe('2');
+  });
+
+  it('preserves explicit z-index and identifies nested legacy popovers', async () => {
+    await render(<Modal open onOpenChange={() => {}}>
+      <Dropdown zIndex={9000} trigger={<Button>Menu</Button>}><MenuItem>Action</MenuItem></Dropdown>
+    </Modal>);
+    await click(findButton('Menu'));
+    const panel = document.querySelector<HTMLElement>('.tmbk-dropdown')!;
+    expect(panel.style.zIndex).toBe('9000');
+    expect(panel.hasAttribute('data-tmbk-nested')).toBe(true);
+    expect(offset('.tmbk-dropdown')).toBe('2');
+  });
+});
+
+describe('manual QA follow-ups', () => {
+  it('compensates for a disappearing scrollbar once and restores original styles', async () => {
+    const body = document.body;
+    const originalOverflow = body.style.overflow;
+    const originalPadding = body.style.paddingInlineEnd;
+    const root = document.documentElement;
+    const originalGutter = root.style.getPropertyValue('scrollbar-gutter');
+    const originalPriority = root.style.getPropertyPriority('scrollbar-gutter');
+    const rect = vi.spyOn(body, 'getBoundingClientRect').mockImplementation(() => {
+      const w = body.style.overflow === 'hidden' ? window.innerWidth : window.innerWidth - 16;
+      return new DOMRect(0, 0, w, 600);
+    });
+    try {
+      body.style.overflow = 'auto';
+      body.style.paddingInlineEnd = '4px';
+      root.style.setProperty('scrollbar-gutter', 'stable');
+      function Fixture({ second }: { second: boolean }) {
+        return <><Modal open onOpenChange={() => {}}>First</Modal>
+          <Modal open={second} onOpenChange={() => {}}>Second</Modal></>;
+      }
+      await render(<Fixture second={false} />);
+      expect(body.style.overflow).toBe('hidden');
+      expect(body.style.paddingInlineEnd).toBe('20px');
+      expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('auto');
+      await render(<Fixture second />);
+      expect(body.style.paddingInlineEnd).toBe('20px');
+      await render(<></>);
+      expect(body.style.overflow).toBe('auto');
+      expect(body.style.paddingInlineEnd).toBe('4px');
+      expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('stable');
+    } finally {
+      await render(<></>);
+      if (originalGutter) root.style.setProperty('scrollbar-gutter', originalGutter, originalPriority);
+      else root.style.removeProperty('scrollbar-gutter');
+      rect.mockRestore();
+      body.style.overflow = originalOverflow;
+      body.style.paddingInlineEnd = originalPadding;
+    }
+  });
+});

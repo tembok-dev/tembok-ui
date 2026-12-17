@@ -1,6 +1,6 @@
 {
   "name": "@tembok/ui-react",
-  "version": "0.0.23",
+  "version": "0.0.24",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -34,11 +34,11 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format cjs,esm --dts",
+    "build": "tsup",
     "clean": "rimraf dist",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "copy:styles": "node scripts/copy-styles.cjs",
-    "prepublishOnly": "pnpm run clean && pnpm run build && pnpm run copy:styles && npm pack --dry-run"
+    "prepublishOnly": "node scripts/prepare-publish.cjs"
  
   },
   "peerDependencies": {

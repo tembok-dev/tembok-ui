@@ -7,9 +7,10 @@ import { useDismissLayer } from './useDismissLayer';
  */
 export function useEscapeKey(
   handler: (event: KeyboardEvent) => void,
-  enabled: boolean = true
+  enabled: boolean = true,
+  onOrder?: (index: number) => void
 ) {
-  const isTop = useDismissLayer(enabled);
+  const isTop = useDismissLayer(enabled, onOrder);
   useEffect(() => {
     if (!enabled) return;
 

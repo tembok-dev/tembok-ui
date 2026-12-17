@@ -12,7 +12,7 @@
     display: inline-flex;
     align-items: center;
     gap: .5rem;
-    border-radius: .5rem;
+    border-radius: var(--tmbk-radius-control, .5rem);
     border: 1px solid var(--btn-bd);
     background-color: var(--btn-bg);
     color: var(--btn-fg);
@@ -25,7 +25,7 @@
     padding: .375rem .75rem;
     /* default = sm */
     box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 1px 1px rgba(0, 0, 0, .04);
-    transition: filter var(--tmbk-motion-fast, 140ms) ease, transform var(--tmbk-motion-fast, 140ms) var(--tmbk-motion-ease, ease),
+    transition: filter var(--tmbk-motion-fast, 140ms) ease, transform var(--tmbk-motion-fast, 140ms) ease-out,
         background-color var(--tmbk-motion-fast, 140ms) ease, color var(--tmbk-motion-fast, 140ms) ease, border-color var(--tmbk-motion-fast, 140ms) ease;
 }
 
@@ -36,7 +36,7 @@
 
 :where(.tmbk-theme .tmbk-btn:active, .tmbk-btn.tmbk-theme:active) {
     filter: brightness(.95);
-    scale: .98;
+    transform: scale(.98);
 }
 
 :where(.tmbk-theme .tmbk-btn:focus-visible, .tmbk-btn.tmbk-theme:focus-visible) {
@@ -44,12 +44,24 @@
     box-shadow: 0 0 0 2px var(--btn-ring), 0 0 0 4px var(--tmbk-bg);
 }
 
+@media (prefers-reduced-motion: reduce) {
+    :where(.tmbk-btn) { transition: none; }
+    :where(.tmbk-btn:active) { transform: none; }
+}
+
 /* Disabled */
 :where(.tmbk-theme .tmbk-btn[aria-disabled="true"], .tmbk-btn.tmbk-theme[aria-disabled="true"]),
 :where(.tmbk-theme .tmbk-btn:disabled, .tmbk-btn.tmbk-theme:disabled) {
     opacity: .5;
-    filter: brightness(1.1);
+    filter: none;
+    transform: none;
     pointer-events: none;
+}
+
+/* Guarded polymorphic buttons must receive events to suppress activation. */
+:where(.tmbk-btn[data-tmbk-disabled="true"]) {
+    pointer-events: auto;
+    cursor: default;
 }
 
 /* Intents */

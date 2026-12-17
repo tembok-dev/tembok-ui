@@ -15,7 +15,8 @@
 :where(.tmbk-theme .tmbk-sidebar-overlay, .tmbk-sidebar-overlay.tmbk-theme) {
   position: fixed;
   inset: 0;
-  z-index: var(--sidebar-z, 2147483646);
+  --tmbk-managed-z: calc(var(--tmbk-layer-base) + var(--tmbk-layer-offset, 0));
+  z-index: var(--tmbk-managed-z, var(--sidebar-z, 2147483646));
   /* Same dimming/blur tokens as Modal's shared overlay surface. */
   background: var(--tmbk-backdrop, rgba(var(--tmbk-overlay-color, 0, 0, 0), var(--tmbk-overlay-opacity, .6)));
   backdrop-filter: blur(var(--tmbk-overlay-blur, 6px));
@@ -36,7 +37,8 @@
   position: fixed;
   top: 0;
   bottom: 0;
-  z-index: calc(var(--sidebar-z, 2147483646) + 1);
+  --tmbk-managed-z: calc(var(--tmbk-layer-base) + var(--tmbk-layer-offset, 0) + 1);
+  z-index: var(--tmbk-managed-z, calc(var(--sidebar-z, 2147483646) + 1));
   width: min(var(--tmbk-sidebar-w), var(--tmbk-sidebar-maxw));
   /* Surface */
   background-color: color-mix(in oklab, var(--tmbk-bg) 90%, transparent);

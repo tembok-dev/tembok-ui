@@ -11,7 +11,7 @@ Headless React UI components for the Tembok Design System - automatically styled
 No Tailwind configuration. No CSS imports.
 Just install and use.
 
-Current package source: 0.0.22 (pending npm publication; install the latest published version for production)
+Package documentation targets version 0.0.24. Check the npm registry for the currently published version before using new APIs.
 You can install prerelease builds using the @next tag if needed.
 
 --------------------------------------------------------------------
@@ -26,7 +26,7 @@ npm install @tembok/ui-react@next
 
 --------------------------------------------------------------------
 
-## Setup and product themes (source, unreleased)
+## Setup and product themes
 
 Components ship with inherited, neutral slate defaults. No theme provider or `.tmbk-theme` wrapper is needed for basic Button, IconButton, Modal or Popover usage. Existing `.tmbk-theme` classes remain supported, but no longer reset application color tokens on each component.
 
@@ -49,7 +49,7 @@ Common tokens: `--tmbk-primary`, `--tmbk-primary-fg`, `--tmbk-bg`, `--tmbk-bg-li
 
 `tone="red" | "lime" | "cyan" | "ink"` remains available for deliberate Tembok brand color choices. The generic default is now neutral.
 
-**Portaled components (source behavior, pending release):** Modal, Popover and Dropdown render outside the local DOM tree but now copy documented semantic CSS tokens from their opening location into their portaled root. No theme provider or manual document.body styling is needed. App-specific scopes and nested themes work when the triggering element is inside the intended scope.
+**Portaled components:** Modal, Popover and Dropdown render outside the local DOM tree but now copy documented semantic CSS tokens from their opening location into their portaled root. No theme provider or manual document.body styling is needed. App-specific scopes and nested themes work when the triggering element is inside the intended scope.
 
 ```tsx
 <div className="my-product">
@@ -122,7 +122,7 @@ For consequential confirmation prompts, use `AlertDialog`; for custom content an
 </AlertDialog>
 ```
 
-The default width is the Modal `sm` preset (400px), but `size` and `width` remain available. A Cancel button is recommended for destructive actions and receives initial focus when supplied. Backdrop clicks do not dismiss an AlertDialog; Escape still does. No action is automatically invoked or closed by the component. If confirmation is asynchronous, the consumer decides when to call `onOpenChange(false)`.
+The default width is the Modal `sm` preset (400px), but `size` and `width` remain available. A Cancel button is recommended for destructive actions and receives initial focus when supplied. Backdrop clicks do not dismiss an AlertDialog; Escape still does. No action is automatically invoked or closed by the component. For async confirmation, pass `busy={isSubmitting}` to block implicit Escape dismissal and set `aria-busy`. The consumer still owns the action buttons, their disabled states and controlled visibility. Set `dismissOnEscape={false}` to block Escape independently.
 
 ### Accessible custom primary colors
 
@@ -188,7 +188,9 @@ export function SettingsDialog() {
 - `width`: optional CSS width value such as `"42rem"`; overrides the size preset.
 - On narrow or short screens, the panel stays within the viewport and the body scrolls independently.
 - Existing `--tmbk-modal-width` CSS overrides remain supported; setting `width` takes precedence.
-- Background document scrolling is locked while the dialog is open.
+- Background document scrolling is locked while the dialog is open. Modal and SideBar share a reference-counted lock that compensates the background with measured logical body padding, without reserving a root scrollbar gutter that would clip fixed overlays. Original styles are restored after the last overlay closes. Verify any application-specific fixed-position chrome separately.
+- `busy` blocks implicit Escape and outside dismissal while retaining focus containment. `dismissOnEscape` and `dismissOnOutsideClick` allow independent policies (default true).
+- `onOpenChange(false, reason)` reports `escape` or `outside`. Existing single-argument handlers remain supported. Programmatic close is consumer-owned.
 
 ### Toast
 
@@ -219,7 +221,7 @@ Props:
 
 ### InputField
 
-Controlled input with label and error support.
+Controlled input with label and error support. The native `required` attribute is forwarded; applications own validation timing and error messages. Keep labels visible and provide actionable errors (e.g. “Enter a project name to continue”). Error text and the input border use `--tmbk-error-text`; `--tmbk-control-border` sets the default input boundary. Suggestion UI defaults to English; use `suggestionLabels={{ create: 'Crear', createDescription: 'Agregar una opción', loading: 'Cargando…', empty: 'Sin sugerencias' }}` for localized copy.
 
 ```tsx
 import { useState } from "react";
@@ -279,7 +281,7 @@ Long Dropdowns use compact, theme-aware scrollbars. Two optional semantic tokens
 }
 ```
 
-By default, the thumb derives from the floating surface foreground, including intentionally dark menus in light apps. No global scrollbar CSS is changed. The tokens follow the same portal-inheritance contract as other surface variables. For roundness, `--tmbk-radius-surface` sets the standard panel radius and `--tmbk-popover-radius` overrides just Popover/Dropdown. The outer floating surface remains stable and non-scrolling; a single inset viewport owns scrolling so native scrollbars do not overlap rounded outer corners or the positioning arrow. Browser and operating-system scrollbar appearances may differ.
+By default, the thumb derives from the floating surface foreground, including intentionally dark menus in light apps. No global scrollbar CSS is changed. The tokens follow the same portal-inheritance contract as other surface variables. For roundness, `--tmbk-radius-control` sets button/input/menu row radius; `--tmbk-radius-surface` sets the standard panel radius and `--tmbk-popover-radius` overrides just Popover/Dropdown. The outer floating surface remains stable and non-scrolling; a single inset viewport owns scrolling so native scrollbars do not overlap rounded outer corners or the positioning arrow. Browser and operating-system scrollbar appearances may differ.
 
 ### Choosing Menu, Popover or Modal
 
@@ -324,6 +326,8 @@ export default function Example() {
 }
 ```
 
+Keyboard behavior: opening a menu with Enter/Space on a native button, pointer activation, or ArrowDown focuses its first enabled visible action; ArrowUp opens at the last action. Arrows wrap, Home/End jump, Enter/Space activate, Escape returns focus, and Tab/Shift+Tab dismiss and permit normal traversal from the opener. Menu actions are managed programmatically rather than individually tabbable. Prefer `MenuItem` for explicit semantics. Rich form inputs belong in a regular Popover, not a menu.
+
 ### Popover
 
 Floating panel attached to any trigger. Panels unmount on close; Escape returns keyboard focus to the trigger if focus is inside. Explicit `side` values are preferred directions, not strict placement guarantees.
@@ -340,7 +344,7 @@ export default function Example() {
 }
 ```
 
-### Controlled Popover and context menus (unreleased)
+### Controlled Popover and context menus
 
 `Popover` and `Dropdown` support the same optional controlled behavior:
 
@@ -359,7 +363,7 @@ const [point, setPoint] = useState({ x: 0, y: 0 });
   open={open}
   onOpenChange={(next, reason) => {
     setOpen(next);
-    // reason: "trigger" | "hover" | "outside" | "escape" | "select"
+    // reason: "trigger" | "hover" | "outside" | "escape" | "select" | "tab"
   }}
   anchorRect={point}
   ariaLabel="Context actions"
@@ -373,7 +377,8 @@ const [point, setPoint] = useState({ x: 0, y: 0 });
 - `anchorRect` accepts x/y and optional width/height; `anchorElement` is also supported. They reuse collision positioning, with `anchorRect` taking precedence.
 - A triggerless controlled menu should supply an accessible `ariaLabel`. It focuses its first action when opened and restores the previous focused control on Escape where possible.
 - Pointer-outside dismissal does not move focus back to the opener.
-- Coordinated nested Escape/outside dismissal and shared layer stacks are **not** solved by this API addition; see #4.
+- Library overlays share a top-active dismissal stack and pointerdown event. One outside gesture dismisses only the top eligible surface. A top layer that blocks dismissal also protects underlying surfaces. This does not coordinate independent application-level listeners. For visual ordering, opt in to semantic layering below.
+- Trigger click and keydown callbacks run before internal menu behavior; call `preventDefault()` to veto the internal action.
 
 ### SideBar
 
@@ -479,14 +484,138 @@ Dark mode activates automatically via .dark or [data-theme="dark"].
 
 MIT (c) 2025 Tembok Dev
 
+
+## Semantic overlay layers
+
+By default the library retains its legacy z-index behavior. For a new application, opt in once at the **document root** so body-level portals all share the same base:
+
+```css
+:root {
+  --tmbk-layer-base: 1000;
+  --tmbk-toast-z: 2000;
+}
+```
+
+Keep app shells, sticky navigation and ordinary content below 1000 (for example 0–99 for content and 100–199 for shell chrome). The active overlay registry assigns two consecutive slots per layer: a sidebar backdrop uses the first and its panel the second; Modal and Popover occupy the first slot in their own stacking context. Later activated layers appear above earlier ones, matching dismissal priority. Slots compact when layers close. Reserve enough space between the base and independent toast/host surfaces.
+
+Existing applications can omit the base token and retain the old CSS defaults, including nested Popover elevation. Explicit Popover/Dropdown `zIndex` wins over managed stacking; use it only if deliberately overriding visual order (it does not change dismissal order). Legacy `--modal-z` and `--sidebar-z` continue to work in legacy mode. Native top-layer elements and external overlay libraries are outside this registry. Do not set separate managed bases on individual app scopes; portals share the document root.
+
+## Copy-and-paste React examples (unreleased)
+
+Each snippet uses the public package API. No external icon package, Tailwind, or product-specific wrappers are required.
+
+### Action menu and rich popover
+
+```tsx
+import { Button, Dropdown, MenuItem, Popover } from '@tembok/ui-react';
+
+export function Actions({ onRename, onDelete }: {
+  onRename: () => void;
+  onDelete: () => void;
+}) {
+  return <>
+    <Dropdown trigger={<Button intent="neutral">Actions</Button>}>
+      <MenuItem onClick={onRename}>Rename</MenuItem>
+      <MenuItem disabled>Archive</MenuItem>
+      <MenuItem danger onClick={onDelete}>Delete</MenuItem>
+    </Dropdown>
+    <Popover trigger={<Button intent="ghost">Help</Button>} closeOnSelect={false}>
+      <p>Choose an action from the menu.</p>
+    </Popover>
+  </>;
+}
+```
+
+Use Dropdown for commands and Popover for arbitrary content. Arrow keys navigate the menu; Escape restores focus and Tab dismisses it. Popover does not impose menu navigation on form inputs.
+
+### Async confirmation with safe dismissal
+
+```tsx
+import { useState } from 'react';
+import { AlertDialog, Button, Modal } from '@tembok/ui-react';
+
+export function EditDialog({ onDelete }: { onDelete: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function remove() {
+    setBusy(true);
+    setError('');
+    try {
+      await onDelete();
+      setConfirm(false);
+      setOpen(false);
+    } catch {
+      setError('Could not delete. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <>
+    <Button onClick={() => setOpen(true)}>Edit</Button>
+    <Modal open={open} onOpenChange={setOpen} header={<h2>Project</h2>}>
+      <Button intent="danger" onClick={() => setConfirm(true)}>Delete</Button>
+      <AlertDialog open={confirm} onOpenChange={setConfirm} busy={busy}
+        title="Delete project?"
+        cancelAction={<Button disabled={busy} onClick={() => setConfirm(false)}>Cancel</Button>}
+        confirmAction={<Button intent="danger" disabled={busy} onClick={remove}>
+          {busy ? 'Deleting…' : 'Delete'}
+        </Button>}>
+        <p>This cannot be undone.</p>
+        {error && <p role="alert">{error}</p>}
+      </AlertDialog>
+    </Modal>
+  </>;
+}
+```
+
+### Controlled input and data table
+
+```tsx
+import { useState } from 'react';
+import { DataTable, InputField, type DataTableProps } from '@tembok/ui-react';
+
+type Row = { id: number; name: string };
+const columns: DataTableProps<Row>['columns'] = [
+  { id: 'name', label: 'Name', sortable: true },
+];
+
+export function Directory({ rows }: { rows: Row[] }) {
+  const [query, setQuery] = useState('');
+  return <>
+    <InputField label="Search" value={query} onChange={setQuery}
+      prefix={<span aria-hidden="true">⌕</span>} />
+    <DataTable data={rows.filter(row => row.name.toLowerCase().includes(query.toLowerCase()))}
+      columns={columns} getRowId={row => row.id} />
+  </>;
+}
+```
+
+### Notifications
+
+```tsx
+import { Button, ToastProvider, useToast } from '@tembok/ui-react';
+
+function SaveAction() {
+  const { show } = useToast();
+  return <Button onClick={() => show({ title: 'Saved', intent: 'success' })}>Save</Button>;
+}
+
+export function App() {
+  return <ToastProvider><SaveAction /></ToastProvider>;
+}
+```
+
 ## React overlay QA and release checklist
 
 Source: `tembok-dev/tembok-ui`, React package `packages/ui-react`.
 
-1. Run `pnpm --filter @tembok/ui-react typecheck` and `pnpm --filter @tembok/ui-react build`.
+1. From the repository root, run the local gates: `pnpm check`, `pnpm consumer:check`, and `pnpm consumer:check --react19`.
 2. Use the local-build React/Vite overlay QA fixture in `agmitre/tembok-ui-kit-preview` at `/qa/overlays`. Verify it resolves the linked sibling package, not the published npm artifact.
 3. Check 375px, 900px and 1280px: Popover/Dropdown corner flipping and overflow, Escape focus restoration, closed panel unmounting; Modal initial focus, Tab wrap, Escape restoration and mobile width.
-4. After approving the changes and checking downstream compatibility, publish explicitly with the project's npm release credentials and verify the registry version. A Git merge or source version bump **does not** publish npm automatically.
+4. From the repository root, run `npm --prefix packages/ui-react run prepublishOnly` to exercise the exact release preparation without publishing. The Node launcher runs npm clean/build/copy:styles, then inspects a dry-run packed manifest. It works without a pnpm subprocess in npm's lifecycle or global script-shell changes; on Windows its nested npm scripts use cmd.exe. Run the consumer checks separately from the root as above.
+5. Only after approval and version preparation, change into `packages/ui-react` and run `npm publish` with the project's npm release credentials. Verify the registry version. Do not use `--ignore-scripts` on publish. A Git merge or version bump **does not** publish automatically.
 
 **Scope:** These changes apply only to `@tembok/ui-react` (React 18/19). `@tembok/ui-astro` was not modified or validated. Review Astro separately if shared tokens, CSS, overlay behavior or public APIs change.
 

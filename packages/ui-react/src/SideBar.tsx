@@ -3,6 +3,7 @@ import { ReactNode, useState, useEffect, useCallback, useRef } from "react";
 import { Portal } from "./utils/Portal";
 import { cx } from "./utils/variants";
 import { useEscapeKey } from "./hooks/useEscapeKey";
+import { useLayerOutside } from "./hooks/useLayerOutside";
 import { usePortalTheme } from "./hooks/usePortalTheme";
 import { useBodyScrollLock } from "./hooks/useBodyScrollLock";
 
@@ -119,6 +120,7 @@ export function SideBar({
   backdrop,
   themeScoped = true,
 }: SideBarProps) {
+  const [layerOrder, setLayerOrder] = useState(0);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = open ?? internalOpen;
   const openerRef = useRef<HTMLElement | null>(null);
@@ -131,12 +133,15 @@ export function SideBar({
   const handleClose = () => changeOpen(false);
 
   // Escape
-  const isTopLayer = useEscapeKey(() => { if (closeOnEscape) handleClose(); }, isOpen);
+  const isTopLayer = useEscapeKey(() => { if (closeOnEscape) handleClose(); }, isOpen, setLayerOrder);
 
   useBodyScrollLock(isOpen);
   const themeSourceRef = useRef<HTMLSpanElement>(null!);
   const sidebarRef = useRef<HTMLElement>(null!);
   const backdropRef = useRef<HTMLDivElement>(null!);
+  useLayerOutside(isOpen && closeOnOverlayClick, isTopLayer,
+    event => event.target === backdropRef.current,
+    handleClose);
   // The Portal mounts after the parent's effects. Attach inert as soon as
   // the actual panel DOM node commits, and update it when open state changes.
   // Native attribute avoids a dependency on newer React JSX typings.
@@ -194,6 +199,7 @@ export function SideBar({
 
   // Close on link click
   const handlePanelClick = (e: React.MouseEvent) => {
+    if (!isTopLayer() || !sidebarRef.current?.contains(e.target as Node)) return;
     const target = e.target as HTMLElement;
     const wantsClose = target.closest("[data-close-menu]");
     if (wantsClose) return void changeOpen(false);
@@ -202,6 +208,7 @@ export function SideBar({
 
   // CSS variables (per-instance)
   const vars: React.CSSProperties = {
+    ['--tmbk-layer-offset' as string]: layerOrder * 2,
     ...(bgColor ? { ["--tmbk-bg" as any]: bgColor } : null),
     ...(textColor ? { ["--tmbk-fg" as any]: textColor } : null),
     ...(borderColor ? { ["--tmbk-border" as any]: borderColor } : null),
@@ -224,7 +231,6 @@ export function SideBar({
         )}
         data-open={isOpen ? "true" : "false"}
         aria-hidden="true"
-        onClick={closeOnOverlayClick ? () => { if (isTopLayer()) handleClose(); } : undefined}
         style={vars}
       />
 

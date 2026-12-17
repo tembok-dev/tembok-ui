@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { resolve, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const react19 = process.argv.includes('--react19');
 const repo = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const pkgDir = join(repo, 'packages', 'ui-react');
 const temp = mkdtempSync(join(tmpdir(), 'tembok-consumer-'));
@@ -27,10 +28,10 @@ try {
     scripts: { typecheck: 'tsc --noEmit', build: 'vite build' },
     dependencies: {
       '@tembok/ui-react': 'file:./' + tarball,
-      react: '^18.3.1', 'react-dom': '^18.3.1'
+      react: react19 ? '^19.0.0' : '^18.3.1', 'react-dom': react19 ? '^19.0.0' : '^18.3.1'
     },
     devDependencies: {
-      '@types/react': '^18.3.26', '@types/react-dom': '^18.3.7',
+      '@types/react': react19 ? '^19.0.0' : '^18.3.26', '@types/react-dom': react19 ? '^19.0.0' : '^18.3.7',
       typescript: '~5.9.3', vite: '^7.2.4'
     }
   }, null, 2));
@@ -67,7 +68,7 @@ function Consumer() {
     <Button onClick={() => show(toastOptions)}>Notify</Button>
     <IconButton label="Open" onClick={() => setOpen(true)}>+</IconButton>
     <DataTable {...tableProps} />
-    <InputField {...inputProps} />
+    <InputField {...inputProps} prefix={<span aria-hidden="true">Search</span>} suffix={<span>Clear</span>} />
     <Loaders {...loaderProps} />
     <TembokLogo />
     <Modal open={open} onOpenChange={setOpen} header={<h2>Modal</h2>}>Content</Modal>
@@ -78,6 +79,12 @@ createRoot(document.getElementById('root')!).render(<ToastProvider><Consumer /><
 // Public-symbol imports above also exercise package declarations for overlay primitives.
 void [AlertDialog, Popover, Dropdown, MenuItem, SideBar, DevGrid];
 `);
+  // Compile the public README recipes against the packed declarations, too.
+  const readme = readFileSync(join(pkgDir, 'README.md'), 'utf8');
+  const recipes = readme.split('## Copy-and-paste React examples (unreleased)')[1]?.split('## React overlay QA and release checklist')[0] ?? '';
+  const snippets = [...recipes.matchAll(/```tsx\r?\n([\s\S]*?)```/g)];
+  if (snippets.length !== 4) throw new Error('Expected four public React recipes in README');
+  snippets.forEach((match, index) => write(`src/recipe-${index + 1}.tsx`, match[1]));
   console.log('\nInstalling packed package in isolated consumer...');
   run('pnpm install --ignore-scripts', temp);
   run('pnpm typecheck', temp);

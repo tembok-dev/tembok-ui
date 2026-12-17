@@ -6,14 +6,14 @@ const THEME_KEYS = [
   'primary','primary-fg','primary-hover','primary-active','ring',
   'secondary','secondary-fg','secondary-bg','secondary-border','secondary-hover',
   'surface','surface-raised','surface-text','surface-border',
-  'radius-surface','shadow-surface','shadow-floating',
+  'radius-surface','radius-control','error-text','control-border','shadow-surface','shadow-floating',
   'overlay-color','overlay-opacity','overlay-blur',
   'motion-fast','motion-normal','motion-ease',
   'success','success-fg','warning','warning-fg','info','info-fg','danger','danger-fg',
   'brand-red','brand-red-fg','brand-cyan','brand-cyan-fg',
   'brand-lime','brand-lime-fg','brand-ink','brand-ink-fg',
   'modal-bg','modal-fg','modal-border','modal-radius','modal-shadow',
-  'popover-radius','popover-shadow','popover-bg','popover-fg','popover-border','menu-hover','scrollbar-thumb','scrollbar-track','icon-button-xs-size'
+  'input-bg','input-fg','input-border','input-placeholder','input-disabled-bg','input-disabled-fg','input-disabled-border','popover-radius','popover-shadow','popover-bg','popover-fg','popover-border','menu-hover','scrollbar-thumb','scrollbar-track','icon-button-xs-size'
 ].map(key => '--tmbk-' + key);
 
 function transfer(source: Element, panel: HTMLElement) {

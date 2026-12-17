@@ -28,6 +28,7 @@ export function Playground() {
   const [showcaseTheme, setShowcaseTheme] = useState<'light' | 'dark'>('light');
   const [themePreset, setThemePreset] = useState<'neutral' | 'tembok'>('neutral');
   const [showcaseRadius, setShowcaseRadius] = useState(12);
+  const [controlRadius, setControlRadius] = useState(8);
   const [showcaseMotion, setShowcaseMotion] = useState(true);
   const [primaryColor, setPrimaryColor] = useState('#475569');
   const [section, setSection] = useState<'buttons' | 'overlays' | 'surfaces' | 'components'>('buttons');
@@ -36,11 +37,11 @@ export function Playground() {
   const [tall, setTall] = useState(false);
   const [emptyModal, setEmptyModal] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
-  const [contextPoint, setContextPoint] = useState({ x: 120, y: 200 });
+  const [contextPoint, setContextPoint] = useState<{ x: number; y: number; width?: number; height?: number }>({ x: 120, y: 200 });
   const [lastDismissal, setLastDismissal] = useState('none');
 
   return (
-    <div className="playground" data-showcase-theme={showcaseTheme} data-preset={themePreset} data-motion={showcaseMotion ? "on" : "off"} style={{ ["--tmbk-radius-surface" as string]: `${showcaseRadius}px`, ["--tmbk-primary" as string]: primaryColor, ["--tmbk-primary-fg" as string]: primaryForeground(primaryColor), ["--tmbk-ring" as string]: `${primaryColor}66`, ["--tmbk-motion-fast" as string]: showcaseMotion ? "140ms" : "0ms", ["--tmbk-motion-normal" as string]: showcaseMotion ? "220ms" : "0ms" }}>
+    <div className="playground" data-showcase-theme={showcaseTheme} data-preset={themePreset} data-motion={showcaseMotion ? "on" : "off"} style={{ ["--tmbk-radius-surface" as string]: `${showcaseRadius}px`, ["--tmbk-radius-control" as string]: `${controlRadius}px`, ["--tmbk-primary" as string]: primaryColor, ["--tmbk-primary-fg" as string]: primaryForeground(primaryColor), ["--tmbk-ring" as string]: `${primaryColor}66`, ["--tmbk-motion-fast" as string]: showcaseMotion ? "140ms" : "0ms", ["--tmbk-motion-normal" as string]: showcaseMotion ? "220ms" : "0ms" }}>
       <header className="playground-header">
         <div><strong>Tembok UI</strong><span>React playground · local source</span></div>
         <nav aria-label="Playground sections">
@@ -92,9 +93,9 @@ export function Playground() {
             <div className="workbench-field"><span>Primary color</span><div className="workbench-swatches" role="group" aria-label="Preset primary colors">
               {brandSwatches.map(swatch => <button key={swatch.name} type="button" title={swatch.name} aria-label={swatch.name + ' primary'} aria-pressed={primaryColor.toLowerCase() === swatch.value} className={primaryColor.toLowerCase() === swatch.value ? 'selected' : ''} style={{ backgroundColor: swatch.value }} onClick={() => setPrimaryColor(swatch.value)} />)}
             </div><label htmlFor="workbench-primary" className="workbench-custom-label">Custom color</label><div className="workbench-color"><input id="workbench-primary" type="color" value={primaryColor} onChange={e => setPrimaryColor(e.target.value)} /><output>{primaryColor.toUpperCase()}</output></div></div>
-            <label className="workbench-field">Corner radius <div className="workbench-range"><input aria-label="Surface radius" type="range" min="4" max="24" step="2" value={showcaseRadius} onChange={e => setShowcaseRadius(Number(e.target.value))} /><output>{showcaseRadius}px</output></div></label>
+            <label className="workbench-field">Overlay / surface radius <div className="workbench-range"><input aria-label="Surface radius" type="range" min="0" max="24" step="2" value={showcaseRadius} onChange={e => setShowcaseRadius(Number(e.target.value))} /><output>{showcaseRadius}px</output></div></label>
             <label className="workbench-check"><input type="checkbox" checked={showcaseMotion} onChange={e => setShowcaseMotion(e.target.checked)} /> Enable motion</label>
-            <p className="workbench-inspector-note">Preview only. No changes to package defaults.</p>
+            <p className="workbench-inspector-note">Preview only. Radius applies to modal and popover surfaces; no package defaults are changed.</p>
           </aside>
         </main>
       ) : (
@@ -128,7 +129,7 @@ export function Playground() {
               style={{ border: '1px dashed currentColor', padding: 24 }}>
               Right-click here
             </div>
-            <Button type="button" onClick={() => { setContextPoint({ x: 120, y: 240 }); setContextOpen(true); }}>Open context menu by keyboard</Button>
+            <Button type="button" aria-haspopup="menu" aria-expanded={contextOpen} onClick={event => { const rect = event.currentTarget.getBoundingClientRect(); setContextPoint({ x: rect.left, y: rect.top, width: rect.width, height: rect.height }); setContextOpen(true); }}>Open context menu by keyboard</Button>
             <p data-testid="dismissal-reason">Last dismissal: {lastDismissal}</p>
             <Dropdown open={contextOpen} onOpenChange={(next, reason) => {
               setContextOpen(next);

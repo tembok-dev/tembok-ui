@@ -8,7 +8,10 @@ import { Modal, type ModalProps } from './Modal';
 export interface AlertDialogProps {
   /** Controlled visibility. */
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onOpenChange: ModalProps['onOpenChange'];
+  /** Blocks implicit dismissal while confirmation is pending. */
+  busy?: boolean;
+  dismissOnEscape?: boolean;
   /** Required accessible title. */
   title: ReactNode;
   /** Explanation, warning, or other decision context. */
@@ -36,7 +39,7 @@ export interface AlertDialogProps {
  */
 export function AlertDialog({
   open, onOpenChange, title, children, cancelAction, confirmAction,
-  size = 'sm', width, className, id,
+  size = 'sm', width, className, id, busy, dismissOnEscape,
 }: AlertDialogProps) {
   return (
     <Modal
@@ -47,6 +50,8 @@ export function AlertDialog({
       id={id}
       role="alertdialog"
       dismissOnOutsideClick={false}
+      busy={busy}
+      dismissOnEscape={dismissOnEscape}
       initialFocusSelector={cancelAction ? '[data-tmbk-alert-cancel] button:not([disabled]), [data-tmbk-alert-cancel] a[href], [data-tmbk-alert-cancel] [tabindex]:not([tabindex="-1"])' : undefined}
       className={className}
       header={<h2>{title}</h2>}

@@ -2,6 +2,28 @@
 
 Changes to the React package are recorded here for application developers.
 
+## 0.0.24 — 2026-12-17
+
+### Added
+- Optional InputField suggestionLabels overrides and separate control/surface radius preview controls.
+- Optional document-wide `--tmbk-layer-base` enables visual stacking in activation order for Modal, SideBar and Popover/Dropdown, sharing the dismissal registry. Legacy default values and explicit Popover zIndex remain available (#14).
+- Modal and AlertDialog support busy-safe implicit dismissal, configurable Escape behavior and dismissal reasons (#64).
+- Dropdown and menu-role Popover support managed focus, arrow navigation, Home/End, native action activation, Escape and Tab dismissal (#60).
+
+### Fixed
+- Compensate background width during shared overlay scroll locks before paint, without clipping fixed backdrops or sidebars at a reserved scrollbar gutter; preserve original styles on last unlock.
+- Button press feedback uses a single smoothly transitioned transform and respects reduced motion.
+- InputField defaults to English suggestion copy, restores native required validation, uses semantic colors and a readable red error message. Keyboard context menu demo anchors to its button rather than a fixed screen point.
+- npm publication preparation uses a Node launcher with the existing npm CLI, avoiding nested pnpm resolution and shell-specific build arguments. Clean build, copied styles and packed-file checks remain mandatory (#58).
+- Modal, Popover/Dropdown and SideBar share top-layer pointer dismissal, avoiding cascading dismissal across pointerdown/mousedown/click; nested portal selections no longer dismiss ancestor surfaces (#2, #4).
+- InputField accepts React node prefixes without colliding with the native HTML `prefix` attribute (#62); generated IDs use a stable hook order when explicit IDs change (#63).
+- Disabled polymorphic Buttons suppress click and activation keys, leave the tab order, and remove native anchor destinations while retaining link semantics (#68). Native buttons retain their existing behavior. Custom components must forward interaction and accessibility props to their DOM element.
+- Popover calls the consumer trigger click handler before toggling, respecting `preventDefault()` (#65).
+
+### Developer tools
+- Compile public React usage recipes against packed React 18 and 19 consumer declarations (#59).
+- Add regression coverage for input, button, overlay dismissal, keyboard navigation, visual layer slots and scroll-lock compensation.
+
 ## 0.0.23 — 2026-10-18
 
 ### Added
