@@ -37,7 +37,7 @@ export function Playground() {
   const [tall, setTall] = useState(false);
   const [emptyModal, setEmptyModal] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
-  const [contextPoint, setContextPoint] = useState({ x: 120, y: 200 });
+  const [contextPoint, setContextPoint] = useState<{ x: number; y: number; width?: number; height?: number }>({ x: 120, y: 200 });
   const [lastDismissal, setLastDismissal] = useState('none');
 
   return (
@@ -129,7 +129,7 @@ export function Playground() {
               style={{ border: '1px dashed currentColor', padding: 24 }}>
               Right-click here
             </div>
-            <Button type="button" onClick={event => { setContextPoint({ x: event.currentTarget.getBoundingClientRect().left, y: event.currentTarget.getBoundingClientRect().bottom }); setContextOpen(true); }}>Open context menu by keyboard</Button>
+            <Button type="button" aria-haspopup="menu" aria-expanded={contextOpen} onClick={event => { const rect = event.currentTarget.getBoundingClientRect(); setContextPoint({ x: rect.left, y: rect.top, width: rect.width, height: rect.height }); setContextOpen(true); }}>Open context menu by keyboard</Button>
             <p data-testid="dismissal-reason">Last dismissal: {lastDismissal}</p>
             <Dropdown open={contextOpen} onOpenChange={(next, reason) => {
               setContextOpen(next);
