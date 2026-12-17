@@ -11,7 +11,7 @@ Changes to the React package are recorded here for application developers.
 - Dropdown and menu-role Popover support managed focus, arrow navigation, Home/End, native action activation, Escape and Tab dismissal (#60).
 
 ### Fixed
-- Reserve document scrollbar space during shared overlay scroll locks before paint; preserve original styles on last unlock.
+- Compensate background width during shared overlay scroll locks before paint, without clipping fixed backdrops or sidebars at a reserved scrollbar gutter; preserve original styles on last unlock.
 - Button press feedback uses a single smoothly transitioned transform and respects reduced motion.
 - InputField defaults to English suggestion copy, restores native required validation, uses semantic colors and a readable red error message. Keyboard context menu demo anchors to its button rather than a fixed screen point.
 - npm publication preparation uses a Node launcher with the existing npm CLI, avoiding nested pnpm resolution and shell-specific build arguments. Clean build, copied styles and packed-file checks remain mandatory (#58).
