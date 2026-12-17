@@ -377,7 +377,7 @@ const [point, setPoint] = useState({ x: 0, y: 0 });
 - `anchorRect` accepts x/y and optional width/height; `anchorElement` is also supported. They reuse collision positioning, with `anchorRect` taking precedence.
 - A triggerless controlled menu should supply an accessible `ariaLabel`. It focuses its first action when opened and restores the previous focused control on Escape where possible.
 - Pointer-outside dismissal does not move focus back to the opener.
-- Library overlays share a top-active dismissal stack and pointerdown event. One outside gesture dismisses only the top eligible surface. A top layer that blocks dismissal also protects underlying surfaces. This does not coordinate independent application-level listeners or replace the existing CSS z-index policy (#14).
+- Library overlays share a top-active dismissal stack and pointerdown event. One outside gesture dismisses only the top eligible surface. A top layer that blocks dismissal also protects underlying surfaces. This does not coordinate independent application-level listeners. For visual ordering, opt in to semantic layering below.
 - Trigger click and keydown callbacks run before internal menu behavior; call `preventDefault()` to veto the internal action.
 
 ### SideBar
@@ -484,14 +484,138 @@ Dark mode activates automatically via .dark or [data-theme="dark"].
 
 MIT (c) 2025 Tembok Dev
 
+
+## Semantic overlay layers (unreleased)
+
+By default the library retains its legacy z-index behavior. For a new application, opt in once at the **document root** so body-level portals all share the same base:
+
+```css
+:root {
+  --tmbk-layer-base: 1000;
+  --tmbk-toast-z: 2000;
+}
+```
+
+Keep app shells, sticky navigation and ordinary content below 1000 (for example 0–99 for content and 100–199 for shell chrome). The active overlay registry assigns two consecutive slots per layer: a sidebar backdrop uses the first and its panel the second; Modal and Popover occupy the first slot in their own stacking context. Later activated layers appear above earlier ones, matching dismissal priority. Slots compact when layers close. Reserve enough space between the base and independent toast/host surfaces.
+
+Existing applications can omit the base token and retain the old CSS defaults, including nested Popover elevation. Explicit Popover/Dropdown `zIndex` wins over managed stacking; use it only if deliberately overriding visual order (it does not change dismissal order). Legacy `--modal-z` and `--sidebar-z` continue to work in legacy mode. Native top-layer elements and external overlay libraries are outside this registry. Do not set separate managed bases on individual app scopes; portals share the document root.
+
+## Copy-and-paste React examples (unreleased)
+
+Each snippet uses the public package API. No external icon package, Tailwind, or product-specific wrappers are required.
+
+### Action menu and rich popover
+
+```tsx
+import { Button, Dropdown, MenuItem, Popover } from '@tembok/ui-react';
+
+export function Actions({ onRename, onDelete }: {
+  onRename: () => void;
+  onDelete: () => void;
+}) {
+  return <>
+    <Dropdown trigger={<Button intent="neutral">Actions</Button>}>
+      <MenuItem onClick={onRename}>Rename</MenuItem>
+      <MenuItem disabled>Archive</MenuItem>
+      <MenuItem danger onClick={onDelete}>Delete</MenuItem>
+    </Dropdown>
+    <Popover trigger={<Button intent="ghost">Help</Button>} closeOnSelect={false}>
+      <p>Choose an action from the menu.</p>
+    </Popover>
+  </>;
+}
+```
+
+Use Dropdown for commands and Popover for arbitrary content. Arrow keys navigate the menu; Escape restores focus and Tab dismisses it. Popover does not impose menu navigation on form inputs.
+
+### Async confirmation with safe dismissal
+
+```tsx
+import { useState } from 'react';
+import { AlertDialog, Button, Modal } from '@tembok/ui-react';
+
+export function EditDialog({ onDelete }: { onDelete: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function remove() {
+    setBusy(true);
+    setError('');
+    try {
+      await onDelete();
+      setConfirm(false);
+      setOpen(false);
+    } catch {
+      setError('Could not delete. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <>
+    <Button onClick={() => setOpen(true)}>Edit</Button>
+    <Modal open={open} onOpenChange={setOpen} header={<h2>Project</h2>}>
+      <Button intent="danger" onClick={() => setConfirm(true)}>Delete</Button>
+      <AlertDialog open={confirm} onOpenChange={setConfirm} busy={busy}
+        title="Delete project?"
+        cancelAction={<Button disabled={busy} onClick={() => setConfirm(false)}>Cancel</Button>}
+        confirmAction={<Button intent="danger" disabled={busy} onClick={remove}>
+          {busy ? 'Deleting…' : 'Delete'}
+        </Button>}>
+        <p>This cannot be undone.</p>
+        {error && <p role="alert">{error}</p>}
+      </AlertDialog>
+    </Modal>
+  </>;
+}
+```
+
+### Controlled input and data table
+
+```tsx
+import { useState } from 'react';
+import { DataTable, InputField, type DataTableProps } from '@tembok/ui-react';
+
+type Row = { id: number; name: string };
+const columns: DataTableProps<Row>['columns'] = [
+  { id: 'name', label: 'Name', sortable: true },
+];
+
+export function Directory({ rows }: { rows: Row[] }) {
+  const [query, setQuery] = useState('');
+  return <>
+    <InputField label="Search" value={query} onChange={setQuery}
+      prefix={<span aria-hidden="true">⌕</span>} />
+    <DataTable data={rows.filter(row => row.name.toLowerCase().includes(query.toLowerCase()))}
+      columns={columns} getRowId={row => row.id} />
+  </>;
+}
+```
+
+### Notifications
+
+```tsx
+import { Button, ToastProvider, useToast } from '@tembok/ui-react';
+
+function SaveAction() {
+  const { show } = useToast();
+  return <Button onClick={() => show({ title: 'Saved', intent: 'success' })}>Save</Button>;
+}
+
+export function App() {
+  return <ToastProvider><SaveAction /></ToastProvider>;
+}
+```
+
 ## React overlay QA and release checklist
 
 Source: `tembok-dev/tembok-ui`, React package `packages/ui-react`.
 
-1. Run `pnpm --filter @tembok/ui-react typecheck` and `pnpm --filter @tembok/ui-react build`.
+1. From the repository root, run the local gates: `pnpm check`, `pnpm consumer:check`, and `pnpm consumer:check --react19`.
 2. Use the local-build React/Vite overlay QA fixture in `agmitre/tembok-ui-kit-preview` at `/qa/overlays`. Verify it resolves the linked sibling package, not the published npm artifact.
 3. Check 375px, 900px and 1280px: Popover/Dropdown corner flipping and overflow, Escape focus restoration, closed panel unmounting; Modal initial focus, Tab wrap, Escape restoration and mobile width.
-4. After approving the changes and checking downstream compatibility, publish explicitly with the project's npm release credentials and verify the registry version. A Git merge or source version bump **does not** publish npm automatically.
+4. From the repository root, run `npm --prefix packages/ui-react run prepublishOnly` to exercise the exact release preparation without publishing. The Node launcher runs npm clean/build/copy:styles, then inspects a dry-run packed manifest. It works without a pnpm subprocess in npm's lifecycle or global script-shell changes; on Windows its nested npm scripts use cmd.exe. Run the consumer checks separately from the root as above.
+5. Only after approval and version preparation, change into `packages/ui-react` and run `npm publish` with the project's npm release credentials. Verify the registry version. Do not use `--ignore-scripts` on publish. A Git merge or version bump **does not** publish automatically.
 
 **Scope:** These changes apply only to `@tembok/ui-react` (React 18/19). `@tembok/ui-astro` was not modified or validated. Review Astro separately if shared tokens, CSS, overlay behavior or public APIs change.
 
