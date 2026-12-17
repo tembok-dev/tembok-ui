@@ -4,6 +4,11 @@ Changes to the React package are recorded here for application developers.
 
 ## 0.0.24 — 2026-12-17
 
+### Design
+- Shared motion and radius tokens across controls and surfaces. Loaders respect reduced motion.
+- Stronger light-theme secondary text, responsive dialog padding and optional `--tmbk-modal-gap`.
+- DataTable uses horizontal rules. Set `--tmbk-table-border: 1px solid var(--tmbk-border)` to restore the outer frame.
+
 ### Added
 - Optional InputField suggestionLabels overrides and separate control/surface radius preview controls.
 - Optional document-wide `--tmbk-layer-base` enables visual stacking in activation order for Modal, SideBar and Popover/Dropdown, sharing the dismissal registry. Legacy default values and explicit Popover zIndex remain available (#14).

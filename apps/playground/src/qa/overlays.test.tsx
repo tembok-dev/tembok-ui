@@ -601,3 +601,29 @@ describe('manual QA follow-ups', () => {
     }
   });
 });
+
+describe('Canvas and inspector', () => {
+  it('keeps the preview non-modal until launched and restores the inspector after Escape', async () => {
+    await render(<Playground />);
+    const inspector = host.querySelector<HTMLElement>('#inspector')!;
+    expect(inspector.hidden).toBe(true);
+    await click(findButton('Inspect'));
+    expect(inspector.hidden).toBe(false);
+    expect(document.querySelector('.tmbk-modal-panel[role="dialog"]')).toBeNull();
+    await click(findButton('Open live dialog'));
+    expect(document.querySelector('.tmbk-modal-panel[role="dialog"]')).not.toBeNull();
+    await key('Escape');
+    expect(document.querySelector('.tmbk-modal-panel[role="dialog"]')).toBeNull();
+    expect(inspector.hidden).toBe(false);
+  });
+
+  it('exports live values and resets locally', async () => {
+    await render(<Playground />);
+    await click(findButton('Inspect'));
+    await click(host.querySelector<HTMLButtonElement>('[aria-label="Red primary"]')!);
+    await click(findButton('CSS tokens'));
+    expect(host.querySelector('pre')?.textContent).toContain('--tmbk-primary: #c31f39;');
+    await click(findButton('Reset'));
+    expect(host.querySelector('pre')?.textContent).toContain('--tmbk-primary: #475569;');
+  });
+});

@@ -36,7 +36,7 @@
 
 :where(.tmbk-theme .tmbk-btn:active, .tmbk-btn.tmbk-theme:active) {
     filter: brightness(.95);
-    transform: scale(.98);
+    transform: scale(.97);
 }
 
 :where(.tmbk-theme .tmbk-btn:focus-visible, .tmbk-btn.tmbk-theme:focus-visible) {

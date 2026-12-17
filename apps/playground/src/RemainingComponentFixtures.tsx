@@ -29,7 +29,7 @@ function ToastFixtures() {
   </div>;
 }
 
-export function RemainingComponentFixtures() {
+export function RemainingComponentFixtures({ section }: { section: string }) {
   const [empty, setEmpty] = useState(false);
   const [selected, setSelected] = useState(0);
   const [name, setName] = useState('');
@@ -41,9 +41,11 @@ export function RemainingComponentFixtures() {
       .filter(label => label.toLowerCase().includes(query.toLowerCase()))
       .map((label, i) => ({ slug: label.toLowerCase(), label, usage: 4 - i })), []);
 
-  return <div className="playground-fixtures">
+  if (section === "Toast") return (
     <ToastProvider position="br"><ToastFixtures /></ToastProvider>
+  );
 
+  if (section === "DataTable") return (
     <div className="playground-fixture-block">
       <h3>DataTable · Sorting, selection and pagination</h3>
       <p>Sort columns, select rows and navigate pages. Switch to empty data to inspect its fallback.</p>
@@ -57,7 +59,9 @@ export function RemainingComponentFixtures() {
           onSelectionChange={({ selectedIds }) => setSelected(selectedIds.length)} />
       </div>
     </div>
+  );
 
+  if (section === "InputField") return (
     <div className="playground-fixture-block">
       <h3>InputField · Standard, validation and suggestions</h3>
       <div className="playground-fixture-fields">
@@ -72,7 +76,9 @@ export function RemainingComponentFixtures() {
       </div>
       <Button size="sm" intent="neutral" onClick={() => setInvalid(v => !v)}>{invalid ? "Clear validation error" : "Show validation error"}</Button>
     </div>
+  );
 
+  if (section === "Loaders") return (
     <div className="playground-fixture-block">
       <h3>Loaders · Types and sizes</h3>
       <div className="playground-fixture-loaders">
@@ -87,7 +93,9 @@ export function RemainingComponentFixtures() {
         </div>)}
       </div>
     </div>
+  );
 
+  if (section === "Grid & logo") return (
     <div className="playground-fixture-block">
       <h3>Developer tools · Grid and logo</h3>
       <p>DevGrid is a developer overlay. Toggle it to inspect grid alignment and responsive breakpoint changes.</p>
@@ -98,5 +106,6 @@ export function RemainingComponentFixtures() {
       </div>
       {gridOn && <DevGrid enabled columns={12} />}
     </div>
-  </div>;
+  );
+  return null;
 }

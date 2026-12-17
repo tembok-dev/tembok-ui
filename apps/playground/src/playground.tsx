@@ -1,3 +1,5 @@
+import { ModalExample } from './ModalExample';
+import { TembokLogo } from '@tembok/ui-react';
 import { useState } from 'react';
 import { RemainingComponentFixtures } from './RemainingComponentFixtures';
 import { Button, Modal, AlertDialog, Popover, Dropdown, IconButton, SideBar, MenuItem, primaryForeground } from '@tembok/ui-react';
@@ -20,6 +22,8 @@ function PlaygroundMenuIcon({ name }: { name: 'edit' | 'copy' | 'delete' }) {
   return <svg aria-hidden="true" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d={paths[name]} /></svg>;
 }
 
+
+const sections = ['Modal', 'Buttons', 'Overlays', 'InputField', 'DataTable', 'Toast', 'Loaders', 'Grid & logo', 'Surfaces'] as const;
 export function Playground() {
   const [page, setPage] = useState<'gallery' | 'qa'>('gallery');
   const [modalOpen, setModalOpen] = useState(false);
@@ -31,7 +35,11 @@ export function Playground() {
   const [controlRadius, setControlRadius] = useState(8);
   const [showcaseMotion, setShowcaseMotion] = useState(true);
   const [primaryColor, setPrimaryColor] = useState('#475569');
-  const [section, setSection] = useState<'buttons' | 'overlays' | 'surfaces' | 'components'>('buttons');
+
+  const [section, setSection] = useState<typeof sections[number]>('Modal');
+  const [browse, setBrowse] = useState(false);
+  const [inspect, setInspect] = useState(false);
+  const [tokens, setTokens] = useState(false);
   const [corner, setCorner] = useState<Corner>('bottom-right');
   const [side, setSide] = useState<Side>('down');
   const [tall, setTall] = useState(false);
@@ -40,42 +48,81 @@ export function Playground() {
   const [contextPoint, setContextPoint] = useState<{ x: number; y: number; width?: number; height?: number }>({ x: 120, y: 200 });
   const [lastDismissal, setLastDismissal] = useState('none');
 
+  const previewTokens = {
+    '--tmbk-primary': primaryColor,
+    '--tmbk-primary-fg': primaryForeground(primaryColor),
+    '--tmbk-radius-control': controlRadius + 'px',
+    '--tmbk-radius-surface': showcaseRadius + 'px',
+    '--tmbk-motion-fast': showcaseMotion ? '140ms' : '0ms',
+    '--tmbk-motion-normal': showcaseMotion ? '220ms' : '0ms',
+  };
+
   return (
-    <div className="playground" data-showcase-theme={showcaseTheme} data-preset={themePreset} data-motion={showcaseMotion ? "on" : "off"} style={{ ["--tmbk-radius-surface" as string]: `${showcaseRadius}px`, ["--tmbk-radius-control" as string]: `${controlRadius}px`, ["--tmbk-primary" as string]: primaryColor, ["--tmbk-primary-fg" as string]: primaryForeground(primaryColor), ["--tmbk-ring" as string]: `${primaryColor}66`, ["--tmbk-motion-fast" as string]: showcaseMotion ? "140ms" : "0ms", ["--tmbk-motion-normal" as string]: showcaseMotion ? "220ms" : "0ms" }}>
+    <div className="playground" data-showcase-theme={showcaseTheme} data-preset={themePreset}
+      data-motion={showcaseMotion ? 'on' : 'off'} style={previewTokens as React.CSSProperties}>
       <header className="playground-header">
-        <div><strong>Tembok UI</strong><span>React playground · local source</span></div>
+
         <nav aria-label="Playground sections">
-          <Button type="button" intent={page === 'gallery' ? 'primary' : 'neutral'} onClick={() => setPage('gallery')}>Gallery</Button>
-          <Button type="button" intent={page === 'qa' ? 'primary' : 'neutral'} onClick={() => setPage('qa')}>Overlay QA</Button>
+          <TembokLogo size="sm" animateOnHover={false} />
+          {page === 'gallery' && <button className="tool" aria-expanded={browse} aria-controls="catalog"
+            onClick={() => setBrowse(!browse)}>Components {browse ? '⌃' : '⌄'}</button>}
+        </nav>
+        <nav aria-label="Tools">
+          {page === 'gallery' && <button className="tool" aria-label="Switch theme"
+            onClick={() => setShowcaseTheme(showcaseTheme === 'light' ? 'dark' : 'light')}>
+            <ThemeIcon mode={showcaseTheme === 'light' ? 'dark' : 'light'} />
+          </button>}
+          <button className="tool" onClick={() => setPage(page === 'gallery' ? 'qa' : 'gallery')}>
+            {page === 'gallery' ? 'Overlay QA' : 'Gallery'}
+          </button>
         </nav>
       </header>
       {page === 'gallery' ? (
         <main className="workbench" aria-label="Component workbench">
-          <aside className="workbench-nav" aria-label="Component navigation">
-            <div className="workbench-nav-title">COMPONENTS</div>
-            {(['buttons','overlays','surfaces','components'] as const).map(item =>
-              <button key={item} className={section === item ? 'workbench-nav-item selected' : 'workbench-nav-item'} aria-current={section === item ? 'page' : undefined} onClick={() => setSection(item)}>
-                {item === 'buttons' ? 'Buttons' : item === 'overlays' ? 'Overlays' : item === 'surfaces' ? 'Surfaces' : 'More components'}
-              </button>
-            )}
-            <div className="workbench-nav-title workbench-nav-tools">TOOLS</div>
-            <button className="workbench-nav-item" onClick={() => setPage('qa')}>Overlay QA ↗</button>
+
+          <aside id="catalog" hidden={!browse} className="workbench-nav" aria-label="Component navigation">
+            {sections.map(item => <button key={item} className="workbench-nav-item"
+              aria-current={section === item ? 'page' : undefined}
+              onClick={() => {
+                setSection(item);
+                if (window.innerWidth <= 900) setBrowse(false);
+              }}>{item}</button>)}
           </aside>
           <div className="workbench-content">
-            <div className="workbench-heading"><div><div className="workbench-breadcrumb">React / Components / {section}</div><h1>{section === 'buttons' ? 'Buttons' : section === 'overlays' ? 'Overlays' : section === 'surfaces' ? 'Surfaces' : 'More components'}</h1><p>{section === 'buttons' ? 'Actions, sizes and states.' : section === 'overlays' ? 'Modal, popover and menu behavior.' : section === 'surfaces' ? 'Appearance, depth and radius tokens.' : 'Toast, data, input and developer fixtures.'}</p></div><span className="workbench-source">LOCAL SOURCE</span></div>
-            <div className="workbench-preview">
-              <div className="workbench-preview-top"><span>PREVIEW</span><span>Actual @tembok/ui-react components</span></div>
-              <div className="workbench-stage">
-                {section === 'buttons' && <div className="workbench-examples"><div className="workbench-example-label">Intents</div><div className="playground-actions"><Button intent="primary">Primary</Button><Button intent="secondary">Secondary</Button><Button intent="neutral">Neutral</Button><Button intent="ghost">Ghost</Button><Button intent="danger">Danger</Button><Button disabled>Disabled</Button><IconButton label="Favorite"><span aria-hidden="true">✦</span></IconButton></div><div className="workbench-example-label">Sizes</div><div className="playground-actions"><Button size="sm">Small</Button><Button size="md">Medium</Button><Button size="lg">Large</Button></div><div className="workbench-example-label">Icon buttons · 28px Edit / 32px Duplicate / disabled Delete</div><div className="playground-actions"><IconButton size="xs" intent="neutral" label="Compact edit"><PlaygroundMenuIcon name="edit" /></IconButton><IconButton size="xs" intent="ghost" label="Compact duplicate" style={{ ["--tmbk-icon-button-xs-size" as string]: "32px" }}><PlaygroundMenuIcon name="copy" /></IconButton><IconButton size="xs" intent="neutral" disabled label="Disabled compact delete"><PlaygroundMenuIcon name="delete" /></IconButton></div></div>}
-                {section === 'overlays' && <div className="workbench-examples"><div className="workbench-example-label">Floating components</div><div className="playground-actions"><Button onClick={() => setModalOpen(true)}>Open modal</Button><Button intent="neutral" data-sidebar-open="qa-sidebar">Open sidebar</Button><Button intent="neutral" onClick={() => setSettingsOpen(true)}>Settings modal</Button><Button intent="danger" onClick={() => setConfirmOpen(true)}>Confirm action</Button><Popover trigger={<Button intent="neutral">Popover</Button>}><div className="fixture-content"><span>Popover content</span><button type="button">Focusable action</button></div></Popover><Dropdown trigger={<Button intent="neutral">Dropdown</Button>}><MenuItem icon={<PlaygroundMenuIcon name="edit" />} trailing="⌘ E">Edit</MenuItem><MenuItem icon={<PlaygroundMenuIcon name="copy" />}>Duplicate</MenuItem><MenuItem danger icon={<PlaygroundMenuIcon name="delete" />}>Delete</MenuItem></Dropdown></div><p className="workbench-hint">Try Escape, keyboard focus and clicking outside.</p></div>}
-                {section === 'components' && <RemainingComponentFixtures />}
-                {section === 'surfaces' && <div className="workbench-surface-example"><div className="workbench-surface-card"><small>STATUS</small><strong>Ready for review</strong><span>Semantic surface and elevation tokens.</span><Button size="sm">Review</Button></div></div>}
-              </div>
-              <div className="workbench-preview-bottom"><span>{section === 'buttons' ? 'Hover · Focus · Disabled' : section === 'overlays' ? 'Portals · Focus · Dismissal' : 'Colors · Radius · Elevation'}</span><span>PREVIEW / 01</span></div>
+            <div className="scene-heading">
+              <h1>{section}</h1>
+              <button className="tool" aria-expanded={tokens} onClick={() => setTokens(!tokens)}>CSS tokens</button>
             </div>
-            <div className="workbench-reference"><h2>Component notes</h2><p>{section === 'buttons' ? 'Use intent to communicate priority. Theme tokens define the appearance.' : section === 'overlays' ? 'Overlays mount in document.body. The preview applies appearance and accent to portals as well as the workbench.' : 'Adjust surface radius and appearance in the inspector. These values are configurable, not hard-coded into consumer apps.'}</p></div>
+            {tokens && <pre className="token-code">{Object.entries(previewTokens)
+              .map(([key, value]) => key + ': ' + value + ';').join('\n')}</pre>}
+            <div className="workbench-stage">
+              {section === 'Modal' && <ModalExample />}
+                {section === 'Buttons' && <div className="workbench-examples"><div className="workbench-example-label">Intents</div><div className="playground-actions"><Button intent="primary">Primary</Button><Button intent="secondary">Secondary</Button><Button intent="neutral">Neutral</Button><Button intent="ghost">Ghost</Button><Button intent="danger">Danger</Button><Button disabled>Disabled</Button><IconButton label="Favorite"><span aria-hidden="true">✦</span></IconButton></div><div className="workbench-example-label">Sizes</div><div className="playground-actions"><Button size="sm">Small</Button><Button size="md">Medium</Button><Button size="lg">Large</Button></div><div className="workbench-example-label">Icon buttons · 28px Edit / 32px Duplicate / disabled Delete</div><div className="playground-actions"><IconButton size="xs" intent="neutral" label="Compact edit"><PlaygroundMenuIcon name="edit" /></IconButton><IconButton size="xs" intent="ghost" label="Compact duplicate" style={{ ["--tmbk-icon-button-xs-size" as string]: "32px" }}><PlaygroundMenuIcon name="copy" /></IconButton><IconButton size="xs" intent="neutral" disabled label="Disabled compact delete"><PlaygroundMenuIcon name="delete" /></IconButton></div></div>}
+                {section === 'Overlays' && <div className="workbench-examples"><div className="workbench-example-label">Floating components</div><div className="playground-actions"><Button onClick={() => setModalOpen(true)}>Open modal</Button><Button intent="neutral" data-sidebar-open="qa-sidebar">Open sidebar</Button><Button intent="neutral" onClick={() => setSettingsOpen(true)}>Settings modal</Button><Button intent="danger" onClick={() => setConfirmOpen(true)}>Confirm action</Button><Popover trigger={<Button intent="neutral">Popover</Button>}><div className="fixture-content"><span>Popover content</span><button type="button">Focusable action</button></div></Popover><Dropdown trigger={<Button intent="neutral">Dropdown</Button>}><MenuItem icon={<PlaygroundMenuIcon name="edit" />} trailing="⌘ E">Edit</MenuItem><MenuItem icon={<PlaygroundMenuIcon name="copy" />}>Duplicate</MenuItem><MenuItem danger icon={<PlaygroundMenuIcon name="delete" />}>Delete</MenuItem></Dropdown></div><p className="workbench-hint">Try Escape, keyboard focus and clicking outside.</p></div>}
+
+              <RemainingComponentFixtures key={section} section={section} />
+                {section === 'Surfaces' && <div className="workbench-surface-example"><div className="workbench-surface-card"><small>STATUS</small><strong>Ready for review</strong><span>Semantic surface and elevation tokens.</span><Button size="sm">Review</Button></div></div>}
+              </div>
+
+            <div className="dock">
+              <label>Accent <input type="color" value={primaryColor} onChange={e => setPrimaryColor(e.target.value)} /></label>
+              <button className="tool" aria-expanded={inspect} aria-controls="inspector"
+                onClick={() => {
+                  setInspect(!inspect);
+                  if (!inspect && window.innerWidth <= 900) {
+                    requestAnimationFrame(() => document.getElementById('inspector')?.scrollIntoView({ block: 'nearest' }));
+                  }
+                }}>Inspect</button>
+              <button className="tool" onClick={() => {
+                setThemePreset('neutral');
+                setPrimaryColor('#475569');
+                setShowcaseRadius(12);
+                setControlRadius(8);
+                setShowcaseMotion(true);
+              }}>Reset</button>
+            </div>
           </div>
-          <aside className="workbench-inspector" aria-label="Preview inspector">
+          <aside id="inspector" hidden={!inspect} className="workbench-inspector" aria-label="Preview inspector">
             <div className="workbench-inspector-title">PREVIEW SETTINGS</div>
             <label className="workbench-field">Theme preset
               <select aria-label="Theme preset" value={themePreset} onChange={event => {
@@ -91,9 +138,12 @@ export function Playground() {
               {(['light', 'dark'] as const).map(mode => <button type="button" key={mode} aria-label={mode === 'light' ? 'Light mode' : 'Dark mode'} aria-pressed={showcaseTheme === mode} className={showcaseTheme === mode ? 'active' : ''} onClick={() => setShowcaseTheme(mode)}><ThemeIcon mode={mode}/></button>)}
             </div></div>
             <div className="workbench-field"><span>Primary color</span><div className="workbench-swatches" role="group" aria-label="Preset primary colors">
-              {brandSwatches.map(swatch => <button key={swatch.name} type="button" title={swatch.name} aria-label={swatch.name + ' primary'} aria-pressed={primaryColor.toLowerCase() === swatch.value} className={primaryColor.toLowerCase() === swatch.value ? 'selected' : ''} style={{ backgroundColor: swatch.value }} onClick={() => setPrimaryColor(swatch.value)} />)}
+              {brandSwatches.map(swatch => <button key={swatch.name} type="button" title={swatch.name} aria-label={swatch.name + ' primary'} aria-pressed={primaryColor.toLowerCase() === swatch.value} className={primaryColor.toLowerCase() === swatch.value ? 'selected' : ''} style={{ backgroundColor: swatch.value }} onClick={() => setPrimaryColor(swatch.value)}>
+                {primaryColor.toLowerCase() === swatch.value && <span style={{color: primaryForeground(swatch.value)}}>✓</span>}
+              </button>)}
             </div><label htmlFor="workbench-primary" className="workbench-custom-label">Custom color</label><div className="workbench-color"><input id="workbench-primary" type="color" value={primaryColor} onChange={e => setPrimaryColor(e.target.value)} /><output>{primaryColor.toUpperCase()}</output></div></div>
             <label className="workbench-field">Overlay / surface radius <div className="workbench-range"><input aria-label="Surface radius" type="range" min="0" max="24" step="2" value={showcaseRadius} onChange={e => setShowcaseRadius(Number(e.target.value))} /><output>{showcaseRadius}px</output></div></label>
+            <label className="workbench-field">Control radius <div className="workbench-range"><input aria-label="Control radius" type="range" min="0" max="24" step="2" value={controlRadius} onChange={e => setControlRadius(Number(e.target.value))} /><output>{controlRadius}px</output></div></label>
             <label className="workbench-check"><input type="checkbox" checked={showcaseMotion} onChange={e => setShowcaseMotion(e.target.checked)} /> Enable motion</label>
             <p className="workbench-inspector-note">Preview only. Radius applies to modal and popover surfaces; no package defaults are changed.</p>
           </aside>

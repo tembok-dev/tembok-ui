@@ -36,7 +36,7 @@
     color: var(--tmbk-modal-fg, var(--tmbk-surface-text, var(--tmbk-fg, #111)));
     border: 1px solid var(--tmbk-modal-border, var(--tmbk-surface-border, var(--tmbk-border, rgba(0, 0, 0, .12))));
     box-shadow: var(--tmbk-modal-shadow, var(--tmbk-shadow-surface, 0 10px 30px rgba(0, 0, 0, .18)));
-    padding: 1.5rem;
+    padding: clamp(1rem, 4vw, 1.5rem);
 
     opacity: 1;
     transform: translateY(0);
@@ -46,7 +46,7 @@
 /* Sections */
 .tmbk-theme .tmbk-modal-header,
 .tmbk-modal-header.tmbk-theme {
-    margin-bottom: .75rem;
+    margin-bottom: var(--tmbk-modal-gap, 1.25rem);
 }
 
 .tmbk-theme .tmbk-modal-body,
@@ -58,7 +58,7 @@
 
 .tmbk-theme .tmbk-modal-footer,
 .tmbk-modal-footer.tmbk-theme {
-    margin-top: 1rem;
+    margin-top: var(--tmbk-modal-gap, 1.25rem);
     flex-shrink: 0;
     display: flex;
     justify-content: end;

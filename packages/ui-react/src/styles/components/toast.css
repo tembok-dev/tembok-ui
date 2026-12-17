@@ -11,7 +11,7 @@
   --tmbk-toast-gap: .5rem;
   --tmbk-toast-w: 380px;
   --tmbk-toast-pad: .625rem;
-  --tmbk-toast-radius: .75rem;
+  --tmbk-toast-radius: var(--tmbk-radius-surface, .75rem);
   --tmbk-toast-shadow: 0 12px 36px rgba(0,0,0,.18), 0 6px 18px rgba(0,0,0,.12);
   --tmbk-toast-overlay: color-mix(in oklab, var(--tmbk-bg, #0b1020) 75%, transparent);
 }
@@ -58,7 +58,7 @@
   /* entrance */
   opacity: 0;
   transform: translateY(6px) scale(.985);
-  transition: opacity .25s ease, transform .25s cubic-bezier(.22,1,.36,1);
+  transition: opacity var(--tmbk-motion-normal, 220ms) ease, transform var(--tmbk-motion-normal, 220ms) cubic-bezier(.22,1,.36,1);
 }
 
 /* open/closed */
@@ -123,14 +123,14 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: background-color .15s ease, color .15s ease, transform .15s ease;
+  transition: background-color var(--tmbk-motion-fast, 140ms) ease, color var(--tmbk-motion-fast, 140ms) ease, transform var(--tmbk-motion-fast, 140ms) ease;
 }
 :where(.tmbk-theme .tmbk-toast-close:hover, .tmbk-toast-close.tmbk-theme:hover) {
   background: color-mix(in oklab, var(--tmbk-fg, #111) 8%, transparent);
   color: color-mix(in oklab, var(--tmbk-fg, #111) 85%, transparent);
 }
 :where(.tmbk-theme .tmbk-toast-close:active, .tmbk-toast-close.tmbk-theme:active) {
-  transform: scale(.98);
+  transform: scale(.97);
 }
 :where(.tmbk-theme .tmbk-toast-close:focus-visible, .tmbk-toast-close.tmbk-theme:focus-visible) {
   outline: none;
