@@ -92,9 +92,9 @@ export function Playground() {
             <div className="workbench-field"><span>Primary color</span><div className="workbench-swatches" role="group" aria-label="Preset primary colors">
               {brandSwatches.map(swatch => <button key={swatch.name} type="button" title={swatch.name} aria-label={swatch.name + ' primary'} aria-pressed={primaryColor.toLowerCase() === swatch.value} className={primaryColor.toLowerCase() === swatch.value ? 'selected' : ''} style={{ backgroundColor: swatch.value }} onClick={() => setPrimaryColor(swatch.value)} />)}
             </div><label htmlFor="workbench-primary" className="workbench-custom-label">Custom color</label><div className="workbench-color"><input id="workbench-primary" type="color" value={primaryColor} onChange={e => setPrimaryColor(e.target.value)} /><output>{primaryColor.toUpperCase()}</output></div></div>
-            <label className="workbench-field">Corner radius <div className="workbench-range"><input aria-label="Surface radius" type="range" min="4" max="24" step="2" value={showcaseRadius} onChange={e => setShowcaseRadius(Number(e.target.value))} /><output>{showcaseRadius}px</output></div></label>
+            <label className="workbench-field">Overlay / surface radius <div className="workbench-range"><input aria-label="Surface radius" type="range" min="0" max="24" step="2" value={showcaseRadius} onChange={e => setShowcaseRadius(Number(e.target.value))} /><output>{showcaseRadius}px</output></div></label>
             <label className="workbench-check"><input type="checkbox" checked={showcaseMotion} onChange={e => setShowcaseMotion(e.target.checked)} /> Enable motion</label>
-            <p className="workbench-inspector-note">Preview only. No changes to package defaults.</p>
+            <p className="workbench-inspector-note">Preview only. Radius applies to modal and popover surfaces; no package defaults are changed.</p>
           </aside>
         </main>
       ) : (
@@ -128,7 +128,7 @@ export function Playground() {
               style={{ border: '1px dashed currentColor', padding: 24 }}>
               Right-click here
             </div>
-            <Button type="button" onClick={() => { setContextPoint({ x: 120, y: 240 }); setContextOpen(true); }}>Open context menu by keyboard</Button>
+            <Button type="button" onClick={event => { setContextPoint({ x: event.currentTarget.getBoundingClientRect().left, y: event.currentTarget.getBoundingClientRect().bottom }); setContextOpen(true); }}>Open context menu by keyboard</Button>
             <p data-testid="dismissal-reason">Last dismissal: {lastDismissal}</p>
             <Dropdown open={contextOpen} onOpenChange={(next, reason) => {
               setContextOpen(next);
