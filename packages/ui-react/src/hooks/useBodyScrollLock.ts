@@ -15,6 +15,7 @@ export function useBodyScrollLock(active: boolean) {
       const gutter = root.style.getPropertyValue('scrollbar-gutter');
       const gutterPriority = root.style.getPropertyPriority('scrollbar-gutter');
       const initialWidth = root.clientWidth;
+      const initialBodyWidth = body.getBoundingClientRect().width;
       const hasScrollbar = initialWidth > 0 && window.innerWidth > initialWidth;
       const computedPadding = parseFloat(getComputedStyle(body).paddingInlineEnd) || 0;
 
@@ -26,7 +27,7 @@ export function useBodyScrollLock(active: boolean) {
       }
       body.style.overflow = 'hidden';
       // Fallback for browsers without stable gutters; compensate only actual lost width.
-      const lostWidth = hasScrollbar ? Math.max(0, root.clientWidth - initialWidth) : 0;
+      const lostWidth = hasScrollbar ? Math.max(0, body.getBoundingClientRect().width - initialBodyWidth) : 0;
       if (lostWidth) body.style.paddingInlineEnd = `${computedPadding + lostWidth}px`;
 
       restore = () => {
