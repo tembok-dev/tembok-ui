@@ -95,7 +95,8 @@ export function InputField({
   const hasSuggestionsFeature = typeof suggestionsLoader === "function";
   const showDropdown = hasSuggestionsFeature && isOpen && (isLoading || suggestions.length > 0 || !!value.trim());
 
-  const fieldId = id ?? React.useId();
+  const generatedId = React.useId();
+  const fieldId = id ?? generatedId;
   const descriptionId = description ? `${fieldId}-description` : undefined;
   const errorId = error ? `${fieldId}-error` : undefined;
 
