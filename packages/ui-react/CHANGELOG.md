@@ -2,6 +2,13 @@
 
 Changes to the React package are recorded here for application developers.
 
+## Unreleased
+
+### Fixed
+- InputField accepts React node prefixes without colliding with the native HTML `prefix` attribute (#62); generated IDs use a stable hook order when explicit IDs change (#63).
+- Disabled polymorphic Buttons suppress click and activation keys, leave the tab order, and remove native anchor destinations while retaining link semantics (#68). Native buttons retain their existing behavior. Custom components must forward interaction and accessibility props to their DOM element.
+- Popover calls the consumer trigger click handler before toggling, respecting `preventDefault()` (#65).
+
 ## 0.0.23 — 2026-10-18
 
 ### Added
