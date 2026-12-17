@@ -5,7 +5,8 @@
 /* Panel base */
 :where(.tmbk-theme .tmbk-popover, .tmbk-popover.tmbk-theme) {
   position: fixed;
-  z-index: 2147483600;
+  --tmbk-managed-z: calc(var(--tmbk-layer-base) + var(--tmbk-layer-offset, 0));
+  z-index: var(--tmbk-managed-z, var(--tmbk-popover-legacy-z, 2147483600));
   box-sizing: border-box;
 
   /* Surface */
@@ -31,6 +32,9 @@
   /* Arrow size var (used below) */
   --tmbk-popover-arrow: 10px;
 }
+
+/* Preserve existing nested elevation if the app has not opted into managed layers. */
+:where(.tmbk-popover[data-tmbk-nested]) { --tmbk-popover-legacy-z: 2147483647; }
 
 /* Open state */
 :where(.tmbk-theme .tmbk-popover[data-open="true"], .tmbk-popover.tmbk-theme[data-open="true"]) {
