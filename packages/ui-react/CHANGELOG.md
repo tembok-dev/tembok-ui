@@ -4,8 +4,13 @@ Changes to the React package are recorded here for application developers.
 
 ## 0.0.24 — 2026-12-17
 
+### Playground
+- The component catalog opens expanded and collapses to an icon rail. Its transition respects reduced motion.
+- Inspect live tokens, compare form states and launch a real dialog. The demo preserves the full input focus ring.
+- Workspace checks now quote the package filter so shells run all five package builds and typechecks.
+
 ### Design
-- Shared motion and radius tokens across controls and surfaces. Loaders respect reduced motion.
+- Shared motion and radius tokens across controls and surfaces. Loaders respect reduced motion and closed sidebars stay offscreen when motion is reduced.
 - Stronger light-theme secondary text, responsive dialog padding and optional `--tmbk-modal-gap`.
 - DataTable uses horizontal rules. Set `--tmbk-table-border: 1px solid var(--tmbk-border)` to restore the outer frame.
 
