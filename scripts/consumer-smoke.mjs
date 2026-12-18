@@ -81,7 +81,7 @@ void [AlertDialog, Popover, Dropdown, MenuItem, SideBar, DevGrid];
 `);
   // Compile the public README recipes against the packed declarations, too.
   const readme = readFileSync(join(pkgDir, 'README.md'), 'utf8');
-  const recipes = readme.split('## Copy-and-paste React examples (unreleased)')[1]?.split('## React overlay QA and release checklist')[0] ?? '';
+  const recipes = readme.split('## Copy-and-paste React examples')[1]?.split('## React overlay QA and release checklist')[0] ?? '';
   const snippets = [...recipes.matchAll(/```tsx\r?\n([\s\S]*?)```/g)];
   if (snippets.length !== 4) throw new Error('Expected four public React recipes in README');
   snippets.forEach((match, index) => write(`src/recipe-${index + 1}.tsx`, match[1]));
