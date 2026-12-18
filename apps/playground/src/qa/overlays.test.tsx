@@ -627,3 +627,15 @@ describe('Canvas and inspector', () => {
     expect(host.querySelector('pre')?.textContent).toContain('--tmbk-primary: #475569;');
   });
 });
+
+it('opens the catalog by default and preserves navigation when collapsed', async () => {
+  await render(<Playground />);
+  const toggle = findButton('Components');
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  await click(toggle);
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  await click(findButton('Loaders'));
+  expect(host.querySelector('h1')?.textContent).toBe('Loaders');
+  await click(toggle);
+  expect(host.querySelector('#catalog [aria-current]')?.textContent).toBe('Loaders');
+});
