@@ -24,6 +24,18 @@ function PlaygroundMenuIcon({ name }: { name: 'edit' | 'copy' | 'delete' }) {
 
 
 const sections = ['Modal', 'Buttons', 'Overlays', 'InputField', 'DataTable', 'Toast', 'Loaders', 'Grid & logo', 'Surfaces'] as const;
+const sectionPaths: Record<typeof sections[number], string> = {
+  Modal: 'M3 5h18v14H3z M3 9h18 M17 7h1',
+  Buttons: 'M3 7h18v10H3z M8 12h8',
+  Overlays: 'M8 4h12v12H8z M4 8v12h12',
+  InputField: 'M9 6H3v12h6 M15 6h6v12h-6 M10 3h4 M12 3v18 M10 21h4',
+  DataTable: 'M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11',
+  Toast: 'M5 16h14l-2-3V9a5 5 0 0 0-10 0v4z M10 20h4',
+  Loaders: 'M12 3a9 9 0 1 0 9 9 M17 4l1 1 M20 7l.5 1',
+  'Grid & logo': 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
+  Surfaces: 'M2 8l10-5 10 5-10 5z M2 12l10 5 10-5 M2 16l10 5 10-5',
+};
+
 export function Playground() {
   const [page, setPage] = useState<'gallery' | 'qa'>('gallery');
   const [modalOpen, setModalOpen] = useState(false);
@@ -37,7 +49,7 @@ export function Playground() {
   const [primaryColor, setPrimaryColor] = useState('#475569');
 
   const [section, setSection] = useState<typeof sections[number]>('Modal');
-  const [browse, setBrowse] = useState(false);
+  const [browse, setBrowse] = useState(true);
   const [inspect, setInspect] = useState(false);
   const [tokens, setTokens] = useState(false);
   const [corner, setCorner] = useState<Corner>('bottom-right');
@@ -64,8 +76,16 @@ export function Playground() {
 
         <nav aria-label="Playground sections">
           <TembokLogo size="sm" animateOnHover={false} />
-          {page === 'gallery' && <button className="tool" aria-expanded={browse} aria-controls="catalog"
-            onClick={() => setBrowse(!browse)}>Components {browse ? '⌃' : '⌄'}</button>}
+          {page === 'gallery' && <button className="tool catalog-toggle" aria-expanded={browse}
+            aria-controls="catalog" onClick={() => setBrowse(!browse)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"
+              fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2.5" y="4" width="19" height="16" rx="3" />
+              <path d="M9 4v16" />
+              <path className="rail-arrow" d="M16.5 9l-3 3 3 3" />
+            </svg>
+            Components
+          </button>}
         </nav>
         <nav aria-label="Tools">
           {page === 'gallery' && <button className="tool" aria-label="Switch theme"
@@ -80,13 +100,16 @@ export function Playground() {
       {page === 'gallery' ? (
         <main className="workbench" aria-label="Component workbench">
 
-          <aside id="catalog" hidden={!browse} className="workbench-nav" aria-label="Component navigation">
+          <aside id="catalog" data-expanded={browse} className="workbench-nav" aria-label="Component navigation">
             {sections.map(item => <button key={item} className="workbench-nav-item"
               aria-current={section === item ? 'page' : undefined}
-              onClick={() => {
-                setSection(item);
-                if (window.innerWidth <= 900) setBrowse(false);
-              }}>{item}</button>)}
+              title={browse ? undefined : item} onClick={() => setSection(item)}>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                <path d={sectionPaths[item]} />
+              </svg>
+              <span>{item}</span>
+            </button>)}
           </aside>
           <div className="workbench-content">
             <div className="scene-heading">

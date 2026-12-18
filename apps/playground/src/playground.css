@@ -30,7 +30,7 @@ body { margin: 0; }
 .playground[data-showcase-theme="dark"]:has(.workbench) { --tmbk-error-text:#fca5a5; --tmbk-control-border:#858585; --wb-bg:#101114; --wb-panel:#1d1f24; --wb-border:#344247; --wb-text:#eaf0ef; --wb-muted:#a6b2b5; --tmbk-bg:#101114; --tmbk-bg-light:#1d1f24; --tmbk-fg:#eaf0ef; --tmbk-fg-muted:#a6b2b5; --tmbk-border:#344247; --tmbk-surface:var(--wb-panel); --tmbk-surface-raised:var(--wb-panel); --tmbk-surface-text:var(--wb-text); --tmbk-surface-border:var(--wb-border); color-scheme:dark; }
 .playground:has(.workbench) .playground-header { background:var(--wb-panel); border-color:var(--wb-border); color:var(--wb-text); padding:13px 22px; }
 .playground:has(.workbench) .playground-header span { color:var(--wb-muted); }
-.workbench-nav-item { display:block; text-align:left; width:100%; background:none; color:var(--wb-muted); border:none; border-radius:7px; padding:10px 12px; margin-top:5px; cursor:pointer; font:inherit; font-size:13px; }
+.workbench-nav-item { display:flex; align-items:center; gap:12px; min-height:44px; overflow:hidden; white-space:nowrap; text-align:left; width:100%; background:none; color:var(--wb-muted); border:none; border-radius:7px; padding:10px 13px; margin-top:3px; cursor:pointer; font:inherit; font-size:13px; }
 .workbench-nav-item:hover,.workbench-nav-item:focus-visible { background:var(--wb-border); color:var(--wb-text); }
 .workbench-nav-item[aria-current] { background:var(--wb-panel); box-shadow:inset 0 0 0 1px var(--wb-border); color:var(--wb-text); font-weight:600; }
 .workbench-examples { width:100%; max-width:540px; display:grid; gap:16px; }
@@ -98,7 +98,24 @@ body { margin: 0; }
   align-items:stretch;
 }
 .workbench [hidden] { display:none; }
-.workbench-nav { flex:0 0 184px; padding:24px 14px; }
+.workbench-nav { flex:0 0 200px; min-width:0; padding:24px 14px; }
+.workbench-nav-item svg { flex:none; }
+.catalog-toggle .rail-arrow { transform-box:fill-box; transform-origin:center; }
+.catalog-toggle[aria-expanded=false] .rail-arrow { transform:rotate(180deg); }
+@media(min-width:901px) {
+  .workbench-nav[data-expanded=false] { flex-basis:72px; }
+  .workbench-nav[data-expanded=false] span { opacity:0; transform:translateX(-6px); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .workbench-nav { transition:flex-basis var(--tmbk-motion-normal) var(--tmbk-motion-ease); }
+  .workbench-nav-item, .catalog-toggle {
+    transition:background-color var(--tmbk-motion-fast) ease, color var(--tmbk-motion-fast) ease;
+  }
+  .workbench-nav-item span {
+    transition:opacity var(--tmbk-motion-fast) ease, transform var(--tmbk-motion-normal) var(--tmbk-motion-ease);
+  }
+  .catalog-toggle .rail-arrow { transition:transform var(--tmbk-motion-normal) var(--tmbk-motion-ease); }
+}
 .workbench-inspector { flex:0 0 248px; padding:24px; }
 .workbench-content {
   flex:1;
@@ -136,7 +153,7 @@ body { margin: 0; }
 .modal-example { display:grid; justify-items:center; max-width:100%; grid-template-columns:minmax(0,1fr); }
 .modal-example .tmbk-modal-panel { z-index:auto; max-height:none; }
 .modal-example [role=status] { padding:12px 0; min-height:44px; font-size:13px; color:var(--wb-muted); }
-.modal-example .tmbk-modal-body { padding:5px; margin:-5px; }
+.modal-example .tmbk-modal-body, .preset-dialog .tmbk-modal-body { padding:5px; margin:-5px; }
 .dock {
   align-self:center;
   padding:6px 8px 6px 18px;
@@ -153,8 +170,10 @@ body { margin: 0; }
 .playground[data-motion=off] .loader-shell * { animation:none!important; }
 @media(max-width:900px) {
   .workbench { flex-direction:column; }
-  .workbench-nav { flex:auto; display:flex; overflow-x:auto; padding:8px 14px; }
-  .workbench-nav-item { width:auto; white-space:nowrap; min-height:44px; }
+  .workbench-nav { flex:none; display:flex; overflow-x:auto; padding:8px 14px; }
+  .workbench-nav-item { width:auto; flex:none; margin:0; }
+  .workbench-nav[data-expanded=false] .workbench-nav-item { width:44px; }
+  .workbench-nav[data-expanded=false] span { opacity:0; }
   .workbench-inspector { flex:auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); }
   .workbench-inspector-title { grid-column:1/-1; }
   .workbench:has(#inspector:not([hidden])) .workbench-content { flex:none; }

@@ -155,7 +155,7 @@ const [open, setOpen] = useState(false);
 SideBar is mounted for its slide transition even while closed. Its closed panel is now `inert`, so offscreen links and buttons are excluded from keyboard interaction. This is a lifecycle safeguard, not yet a complete SideBar focus-management or controlled-state API.
 
 
-Use `size="xl"` for a spacious Settings workspace and `size="sm"` for a compact decision prompt. These are **Modal** layouts; a dedicated accessible AlertDialog contract for irreversible decisions is still under review, not yet part of the published API.
+Use `size="xl"` for a spacious Settings workspace and `size="sm"` for a compact decision prompt. Use `AlertDialog` when an irreversible action needs explicit confirmation.
 
 
 Modal and SideBar share background scroll locking: opening a second overlay will not unlock the page when the first closes. SideBar now inherits the CSS theme from its original application scope, including panel and backdrop, without requiring a provider.
@@ -470,15 +470,7 @@ Dark mode activates automatically via .dark or [data-theme="dark"].
 
 ## Changelog
 
-- 0.0.22 (source prepared, not yet published) - React overlay hardening: Popover/Dropdown collision flipping and viewport/ancestor scroll repositioning; closed Popover unmounting; Escape focus return; Modal focus ownership and mobile-width safety. Chrome QA passed at 375, 900, 1280px; package typecheck/build passed. Nested layers, strict positioning, and tall Modal scrolling are not covered by this release.
-- 0.0.21 - Previously published React package version at start of overlay work; see Git history for preceding changes.
-
-- 0.0.19 - Added Loaders component (energyspin, spintrail)
-- 0.0.18 - Added InputField component
-- 0.0.17 - Added DataTable component
-- 0.0.1 - Added Button, IconButton, Modal, Toast, Dropdown, Popover, SideBar, DevGrid, TembokLogo
-
---------------------------------------------------------------------
+Version 0.0.24 improves overlay focus and dismissal, input suggestions, keyboard navigation, and reduced motion. See the [React changelog](https://github.com/tembok-dev/tembok-ui/blob/main/packages/ui-react/CHANGELOG.md) for the complete release history.
 
 ## License
 
@@ -500,7 +492,7 @@ Keep app shells, sticky navigation and ordinary content below 1000 (for example 
 
 Existing applications can omit the base token and retain the old CSS defaults, including nested Popover elevation. Explicit Popover/Dropdown `zIndex` wins over managed stacking; use it only if deliberately overriding visual order (it does not change dismissal order). Legacy `--modal-z` and `--sidebar-z` continue to work in legacy mode. Native top-layer elements and external overlay libraries are outside this registry. Do not set separate managed bases on individual app scopes; portals share the document root.
 
-## Copy-and-paste React examples (unreleased)
+## Copy-and-paste React examples for 0.0.24
 
 Each snippet uses the public package API. No external icon package, Tailwind, or product-specific wrappers are required.
 
@@ -612,7 +604,7 @@ export function App() {
 Source: `tembok-dev/tembok-ui`, React package `packages/ui-react`.
 
 1. From the repository root, run the local gates: `pnpm check`, `pnpm consumer:check`, and `pnpm consumer:check --react19`.
-2. Use the local-build React/Vite overlay QA fixture in `agmitre/tembok-ui-kit-preview` at `/qa/overlays`. Verify it resolves the linked sibling package, not the published npm artifact.
+2. Run `pnpm dev` from the repository root and select **Overlay QA**. The Playground resolves the local React source.
 3. Check 375px, 900px and 1280px: Popover/Dropdown corner flipping and overflow, Escape focus restoration, closed panel unmounting; Modal initial focus, Tab wrap, Escape restoration and mobile width.
 4. From the repository root, run `npm --prefix packages/ui-react run prepublishOnly` to exercise the exact release preparation without publishing. The Node launcher runs npm clean/build/copy:styles, then inspects a dry-run packed manifest. It works without a pnpm subprocess in npm's lifecycle or global script-shell changes; on Windows its nested npm scripts use cmd.exe. Run the consumer checks separately from the root as above.
 5. Only after approval and version preparation, change into `packages/ui-react` and run `npm publish` with the project's npm release credentials. Verify the registry version. Do not use `--ignore-scripts` on publish. A Git merge or version bump **does not** publish automatically.
@@ -631,6 +623,9 @@ The optional semantic values below give Modal and Popover coherent surfaces with
   --tmbk-surface-text: #202329;
   --tmbk-surface-border: rgba(32, 35, 41, .12);
   --tmbk-radius-surface: .75rem;
+  --tmbk-radius-control: .5rem;
+  --tmbk-modal-gap: 1.25rem;
+  --tmbk-table-border: none;
   --tmbk-shadow-surface: 0 12px 36px rgba(0,0,0,.12);
   --tmbk-shadow-floating: 0 16px 48px rgba(0,0,0,.18);
   --tmbk-motion-fast: 140ms;

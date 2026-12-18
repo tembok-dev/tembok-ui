@@ -113,7 +113,13 @@ pnpm install
 pnpm dev
 ```
 
-From the playground, explore overlays, menus, form inputs, tables, notifications, and development utilities. The playground is a **local development tool**, not a hosted demo or a dependency your application needs.
+The Playground runs locally against the React source. Open **Components** to switch between the expanded catalog and the icon rail. On smaller screens, scroll the horizontal list to reach every example.
+
+- **Inspect** adjusts the theme, accent, control radius, surface radius and motion. **CSS tokens** shows the current overrides.
+- **Compare states** shows required and disabled fields in the modal example. **Open live dialog** lets you test focus, keyboard navigation and dismissal.
+- **Overlay QA** provides corner placement, overflow and nested overlay tests.
+
+The Playground stays outside the published React package.
 
 To run the project's checks:
 

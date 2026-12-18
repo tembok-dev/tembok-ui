@@ -40,7 +40,7 @@ export function ModalExample() {
         error={sample.trim() ? undefined : 'Enter a name.'} />
       <InputField label="Disabled" value={saved} disabled onChange={() => {}} />
     </div>}
-    <Modal open={open} onOpenChange={next => next ? setOpen(true) : finish(false)}
+    <Modal className="preset-dialog" open={open} onOpenChange={next => next ? setOpen(true) : finish(false)}
       size="sm" header={header} footer={actions}>{field}</Modal>
   </div>;
 }
