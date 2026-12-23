@@ -1,9 +1,16 @@
 .tmbk-tooltip {
   position:fixed; pointer-events:none; z-index:2147483647;
   max-width:min(24rem,calc(100vw - 32px),var(--tmbk-position-maxw,100vw)); box-sizing:border-box;
-  background:var(--tmbk-surface-raised); color:var(--tmbk-surface-text);
+  background:var(--tmbk-tooltip-bg,var(--tmbk-floating-bg,var(--tmbk-floating-default-bg)));
+  color:var(--tmbk-tooltip-fg,var(--tmbk-floating-fg,var(--tmbk-floating-default-fg)));
+  border:1px solid var(--tmbk-tooltip-border,var(--tmbk-floating-border,var(--tmbk-floating-default-border)));
   box-shadow:var(--tmbk-shadow-floating); border-radius:var(--tmbk-radius-control);
   padding:.4rem .65rem; font-size:.8125rem; line-height:1.4; overflow-wrap:anywhere;
+}
+.tmbk-tooltip[data-appearance=inherit] {
+  background:var(--tmbk-tooltip-bg,var(--tmbk-surface-raised));
+  color:var(--tmbk-tooltip-fg,var(--tmbk-surface-text));
+  border-color:var(--tmbk-tooltip-border,var(--tmbk-surface-border));
 }
 .tmbk-disclosure { min-width:0; color:var(--tmbk-fg); }
 .tmbk-disclosure[data-variant=divider] { border-block-end:1px solid var(--tmbk-border); }
@@ -26,6 +33,16 @@
 [aria-expanded=true] > .tmbk-disclosure-icon { transform:rotate(180deg); }
 .tmbk-disclosure-panel { display:grid; grid-template-rows:0fr; transition:grid-template-rows var(--tmbk-motion-normal) var(--tmbk-motion-ease); }
 .tmbk-disclosure-panel > div { min-width:0; min-height:0; overflow:clip; }
+/* Keep padding inside the clipped track so a closed panel has zero height. */
+.tmbk-disclosure-body {
+  min-width:0; padding-inline-start:var(--tmbk-disclosure-inset, .875rem);
+  padding-block:var(--tmbk-disclosure-body-gap, .25rem) var(--tmbk-disclosure-body-end, .75rem);
+}
+.tmbk-disclosure-body > .tmbk-disclosure:not(:first-child) { margin-block-start:.5rem; }
+.tmbk-disclosure[data-density=compact] > .tmbk-disclosure-panel > div > .tmbk-disclosure-body {
+  padding-inline-start:var(--tmbk-disclosure-inset, .625rem);
+  padding-block-end:var(--tmbk-disclosure-body-end, .5rem);
+}
 .tmbk-disclosure-panel[data-expanded=true] { grid-template-rows:1fr; }
 @media(prefers-reduced-motion:reduce) {
   .tmbk-disclosure-panel, .tmbk-disclosure-icon { transition:none; }

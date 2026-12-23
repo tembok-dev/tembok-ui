@@ -195,7 +195,7 @@ export function Popover({
   // Copy the trigger's inherited design tokens into the body-level portal.
   // Controlled context menus fall back to the supplied element or app root.
   usePortalTheme(panelRef, () => triggerRef.current ?? anchorElement ?? document.documentElement, isOpen,
-    [bgColor ? "--tmbk-bg" : "", textColor ? "--tmbk-fg" : "", borderColor ? "--tmbk-border" : ""].filter(Boolean));
+    [bgColor ? "--tmbk-bg" : "", bgColor ? "--tmbk-popover-bg" : "", textColor ? "--tmbk-fg" : "", textColor ? "--tmbk-popover-fg" : "", borderColor ? "--tmbk-border" : "", borderColor ? "--tmbk-popover-border" : ""].filter(Boolean));
 
   // Positioning engine (kept as-is)
   usePosition({ triggerRef, anchorRect, anchorElement, panelRef, arrowRef, side, align, offset, edgePad, isOpen });
@@ -344,9 +344,9 @@ export function Popover({
   // CSS variable overrides to avoid style bleeding
   const variableOverrides: React.CSSProperties = {
     ['--tmbk-layer-offset' as string]: layerOrder * 2,
-    ...(bgColor ? { ["--tmbk-bg" as any]: bgColor } : null),
-    ...(textColor ? { ["--tmbk-fg" as any]: textColor } : null),
-    ...(borderColor ? { ["--tmbk-border" as any]: borderColor } : null),
+    ...(bgColor ? { ["--tmbk-bg" as any]: bgColor, ["--tmbk-popover-bg" as any]:bgColor } : null),
+    ...(textColor ? { ["--tmbk-fg" as any]: textColor, ["--tmbk-popover-fg" as any]:textColor } : null),
+    ...(borderColor ? { ["--tmbk-border" as any]: borderColor, ["--tmbk-popover-border" as any]:borderColor } : null),
     ...(zIndex != null ? { zIndex } : null),
     ...(scrollMaxHeight != null ? { ["--tmbk-popover-scroll-limit" as string]: `${scrollMaxHeight}px` } : null),
   };

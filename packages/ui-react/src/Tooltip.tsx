@@ -6,6 +6,8 @@ import { usePortalTheme } from './hooks/usePortalTheme';
 export type TooltipProps = {
   children: ReactNode;
   delay?: number;
+  /** Dark floating surface by default; inherit the surrounding palette to opt out. */
+  appearance?: 'dark' | 'inherit';
   side?: Side;
   align?: Align;
   onDismiss?: () => void;
@@ -14,7 +16,7 @@ export type TooltipProps = {
 let warmUntil = 0;
 
 /** A passive description. Shared mode is driven by the caller's active hover/focus anchor. */
-export function Tooltip({trigger, anchorElement, children, delay = 350, side = 'up', align, onDismiss}: TooltipProps) {
+export function Tooltip({trigger, anchorElement, children, delay = 350, appearance = 'dark', side = 'up', align, onDismiss}: TooltipProps) {
   const id = useId();
   const host = useRef<HTMLSpanElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -86,6 +88,6 @@ export function Tooltip({trigger, anchorElement, children, delay = 350, side = '
 
   return <>
     {trigger && <span ref={host} style={{display:'contents'}}>{trigger}</span>}
-    {open && createPortal(<div role="tooltip" id={id} ref={panel} className="tmbk-tooltip">{children}</div>, document.body)}
+    {open && createPortal(<div role="tooltip" id={id} ref={panel} className="tmbk-tooltip" data-appearance={appearance}>{children}</div>, document.body)}
   </>;
 }

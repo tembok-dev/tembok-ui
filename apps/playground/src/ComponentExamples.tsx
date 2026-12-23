@@ -25,7 +25,7 @@ export function TableExamples() {
     <section className="example-group"><h3>Search, sort and expand rows</h3>
       <DataTable caption="Schedule details" captionHidden data={schedules} columns={columns} getRowId={r => r.pattern} getRowLabel={r => r.pattern} density="compact" keepDetailsMounted
         enableSearch enableColumnFilters summaryScope="filtered"
-        renderDetail={r => <Disclosure title="Relay details">{r.count} schedules · {r.pattern}</Disclosure>}/>
+        renderDetail={r => <Disclosure title="Relay details" density="compact">{r.count} schedules · {r.pattern}</Disclosure>}/>
     </section>
     <section className="example-group"><h3>Editable inventory</h3>
       <DataTable density="compact" data={[{id:'A', cost: Number(cost), date:'2026-12-17T15:00Z', state:'Ready'}]}
@@ -97,6 +97,7 @@ export function TooltipExamples() {
       <div className="playground-actions">
         <Tooltip trigger={<IconButton label="Edit document" intent="neutral"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 16v4h4L20 8l-4-4z M14 6l4 4"/></svg></IconButton>}>Edit document</Tooltip>
         <Tooltip trigger={<Button intent="neutral">Details</Button>}>Hourly readings</Tooltip>
+        <Tooltip appearance="inherit" trigger={<Button intent="neutral">Inherited tooltip</Button>}>Uses app palette</Tooltip>
         <Tooltip trigger={<button type="button" className="tool truncated-example">Quarterly operational report.pdf</button>}>Quarterly operational report.pdf</Tooltip>
       </div>
       <p className="workbench-hint">Hover or tab to each trigger. Press Escape to dismiss.</p>

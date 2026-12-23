@@ -529,7 +529,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                       );
                     })}
                   </tr>
-                  {mountDetail && <tr id={detailId} hidden={!open}><td colSpan={columnCount}>{props.renderDetail?.(row)}</td></tr>}
+                  {mountDetail && <tr id={detailId} hidden={!open} className="tmbk-datatable__detail-row"><td className="tmbk-datatable__detail-cell" colSpan={columnCount}>{props.renderDetail?.(row)}</td></tr>}
                   </Fragment>
                 );
               })

@@ -49,7 +49,7 @@ Common tokens: `--tmbk-primary`, `--tmbk-primary-fg`, `--tmbk-bg`, `--tmbk-bg-li
 
 `tone="red" | "lime" | "cyan" | "ink"` remains available for deliberate Tembok brand color choices. The generic default is now neutral.
 
-**Portaled components:** Modal, Popover and Dropdown render outside the local DOM tree but now copy documented semantic CSS tokens from their opening location into their portaled root. No theme provider or manual document.body styling is needed. App-specific scopes and nested themes work when the triggering element is inside the intended scope.
+**Portaled components:** Modal, Popover, Tooltip and Dropdown render outside the local DOM tree but now copy documented semantic CSS tokens from their opening location into their portaled root. No theme provider or manual document.body styling is needed. App-specific scopes and nested themes work when the triggering element is inside the intended scope.
 
 ```tsx
 <div className="my-product">
@@ -60,7 +60,7 @@ Common tokens: `--tmbk-primary`, `--tmbk-primary-fg`, `--tmbk-bg`, `--tmbk-bg-li
 </div>
 ```
 
-Floating surfaces can intentionally use a different appearance than the app. Set `--tmbk-popover-bg`, `--tmbk-popover-fg`, and `--tmbk-popover-border` on the existing product scope; both Popover and Dropdown inherit them, including in light mode. `--tmbk-menu-hover` controls MenuItem hover. These tokens do not recolor ordinary Buttons or Modals.
+Tooltip and Dropdown default to a dark raised surface, including in light apps. In dark apps the surface is slightly elevated above the ordinary raised surface. Use `appearance="inherit"` on either component to follow the surrounding light/dark palette instead. General Popover continues to inherit the surrounding palette. Set global `--tmbk-floating-bg`, `--tmbk-floating-fg`, and `--tmbk-floating-border` to customize the shared dark appearance; optional `--tmbk-tooltip-bg`, `--tmbk-tooltip-fg` and `--tmbk-tooltip-border` customize tooltips only. Set `--tmbk-popover-bg`, `--tmbk-popover-fg`, and `--tmbk-popover-border` on the existing product scope; both Popover and Dropdown inherit them, including in light mode. `--tmbk-menu-hover` controls MenuItem hover. These tokens do not recolor ordinary Buttons or Modals.
 
 The same .my-product CSS token overrides apply to the Dropdown surface. Explicit per-instance color overrides take precedence. For triggerless context menus, pass `anchorElement` for a specific local theme; otherwise root values are used. Class/style changes on theme ancestors are observed while open. Arbitrary host CSS classes and unrelated custom properties are not copied.
 
@@ -718,7 +718,7 @@ const rows = [{ id: 'day', label: 'Day', count: 12, share: 0.4 }];
 ```
 
 - Disclosure supports `expanded` and `onExpandedChange`, or `defaultExpanded`. Closed content stays mounted and inert unless `unmountOnExit` is set. Keep title, description, leading, indicator and metadata noninteractive. Put independent controls in `actions`. Use `variant="divider"` for a separator. For one open section, use `DisclosureGroup` with unique child `value` strings and group `defaultValue` or controlled `value` / `onValueChange`.
-- Use `className` / `style` on the Disclosure root, and `panelClassName` on the inner content for custom padding. The indicator stays beside the first line while title and metadata wrap.
+- Use `className` / `style` on the Disclosure root, and `panelClassName` on the inner content for custom padding. Expanded bodies have a small logical inset and vertical spacing by default; override `--tmbk-disclosure-inset`, `--tmbk-disclosure-body-gap`, or `--tmbk-disclosure-body-end` as needed (use `0px` for flush content). DataTable detail cells similarly use `--tmbk-table-detail-inset` and `--tmbk-table-detail-bg` to distinguish details from parent rows. The indicator stays beside the first line while title and metadata wrap.
 - Name tables via `caption` (with `captionHidden` if a visible heading is redundant), `aria-label`, or `aria-labelledby`. Mark identifying columns with `rowHeader: true` for native row-header semantics without changing their styling.
 - By default collapsed table details unmount. Enable `keepDetailsMounted` to retain hidden details for DOM-based exports; this retains only currently rendered rows, not filtered-out or paginated-away rows. A standalone export must provide its own reveal/print behavior. Use `getRowLabel` for human-readable row controls (ID fallback); `labels.expandRow`, `labels.collapseRow` and `labels.selectRow` accept functions for localization.
 - Use a stable `getRowId` for updates, selection and expansion. The index fallback only suits fixed source order. Use `canExpand`, `expandedRowIds` / `onExpansionChange`, or `defaultExpandedRowIds`. Set `columnVisibility` by column ID. `alwaysVisible` takes priority over that map and `defaultVisible`.

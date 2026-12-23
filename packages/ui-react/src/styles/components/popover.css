@@ -9,10 +9,14 @@
   z-index: var(--tmbk-managed-z, var(--tmbk-popover-legacy-z, 2147483600));
   box-sizing: border-box;
 
+  /* Resolve once on the panel, so the arrow and menu items use the same palette. */
+  --tmbk-overlay-bg:var(--tmbk-popover-bg,var(--tmbk-surface-raised,var(--tmbk-bg)));
+  --tmbk-overlay-fg:var(--tmbk-popover-fg,var(--tmbk-surface-text,var(--tmbk-fg)));
+  --tmbk-overlay-border:var(--tmbk-popover-border,var(--tmbk-surface-border,var(--tmbk-border)));
   /* Surface */
-  background-color: var(--tmbk-popover-bg, var(--tmbk-surface-raised, var(--tmbk-bg)));
-  color: var(--tmbk-popover-fg, var(--tmbk-surface-text, var(--tmbk-fg)));
-  border: 1px solid var(--tmbk-popover-border, var(--tmbk-surface-border, var(--tmbk-border)));
+  background-color: var(--tmbk-overlay-bg);
+  color: var(--tmbk-overlay-fg);
+  border: 1px solid var(--tmbk-overlay-border);
   border-radius: var(--tmbk-popover-radius, var(--tmbk-radius-surface, .75rem));
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -66,7 +70,7 @@
   width: var(--tmbk-popover-arrow);
   height: var(--tmbk-popover-arrow);
   /* Match the raised panel surface without a contrasting square border. */
-  background-color: var(--tmbk-popover-bg, var(--tmbk-surface-raised, var(--tmbk-bg)));
+  background-color: var(--tmbk-overlay-bg);
   border: none;
   transform: rotate(45deg);
 }
@@ -97,12 +101,12 @@
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color:
-    var(--tmbk-scrollbar-thumb, color-mix(in srgb, var(--tmbk-popover-fg, var(--tmbk-surface-text, var(--tmbk-fg))) 32%, transparent))
+    var(--tmbk-scrollbar-thumb, color-mix(in srgb, var(--tmbk-overlay-fg) 32%, transparent))
     var(--tmbk-scrollbar-track, transparent);
 }
 .tmbk-popover-scroll::-webkit-scrollbar { width: 8px; }
 .tmbk-popover-scroll::-webkit-scrollbar-track { background: var(--tmbk-scrollbar-track, transparent); }
 .tmbk-popover-scroll::-webkit-scrollbar-thumb {
-  background: var(--tmbk-scrollbar-thumb, color-mix(in srgb, var(--tmbk-popover-fg, var(--tmbk-surface-text, var(--tmbk-fg))) 32%, transparent));
+  background: var(--tmbk-scrollbar-thumb, color-mix(in srgb, var(--tmbk-overlay-fg) 32%, transparent));
   border-radius: 999px;
 }

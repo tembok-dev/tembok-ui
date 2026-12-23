@@ -1,7 +1,7 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { Disclosure, DisclosureGroup, DataTable, Popover, Tooltip, type TableColumn } from '@tembok/ui-react';
+import { Disclosure, DisclosureGroup, DataTable, Dropdown, Popover, Tooltip, type TableColumn } from '@tembok/ui-react';
 
 let host: HTMLDivElement;
 let root: Root;
@@ -235,4 +235,20 @@ it('groups wrapping text apart from the disclosure indicator and forwards stylin
   expect(trigger.getAttribute('aria-expanded')).toBe('false');
   click('h3 button');
   expect(trigger.getAttribute('aria-expanded')).toBe('true');
+});
+
+it('defaults floating menus and tooltips to dark, with an explicit inherit opt-out', () => {
+  const mark = document.createElement('button');
+  host.append(mark);
+  render(<Tooltip anchorElement={mark}>Reading</Tooltip>);
+  expect(document.querySelector('[role=tooltip]')?.getAttribute('data-appearance')).toBe('dark');
+  render(<Tooltip anchorElement={mark} appearance="inherit">Reading</Tooltip>);
+  expect(document.querySelector('[role=tooltip]')?.getAttribute('data-appearance')).toBe('inherit');
+  render(<Dropdown defaultOpen bgColor="#123456" textColor="#ffffff" trigger={<button>Menu</button>}><button>Edit</button></Dropdown>);
+  const panel = document.querySelector<HTMLElement>('.tmbk-dropdown')!;
+  expect(panel.classList.contains('tmbk-dropdown--dark')).toBe(true);
+  expect(panel.style.getPropertyValue('--tmbk-popover-bg')).toBe('#123456');
+  expect(panel.style.getPropertyValue('--tmbk-popover-fg')).toBe('#ffffff');
+  render(<Dropdown defaultOpen appearance="inherit" trigger={<button>Menu</button>}><button>Edit</button></Dropdown>);
+  expect(document.querySelector('.tmbk-dropdown')?.classList.contains('tmbk-dropdown--dark')).toBe(false);
 });

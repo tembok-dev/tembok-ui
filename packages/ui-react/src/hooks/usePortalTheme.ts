@@ -6,6 +6,7 @@ const THEME_KEYS = [
   'primary','primary-fg','primary-hover','primary-active','ring',
   'secondary','secondary-fg','secondary-bg','secondary-border','secondary-hover',
   'surface','surface-raised','surface-text','surface-border',
+  'floating-bg','floating-fg','floating-border','floating-default-bg','floating-default-fg','floating-default-border','tooltip-bg','tooltip-fg','tooltip-border',
   'radius-surface','radius-control','error-text','control-border','shadow-surface','shadow-floating',
   'overlay-color','overlay-opacity','overlay-blur',
   'motion-fast','motion-normal','motion-ease',

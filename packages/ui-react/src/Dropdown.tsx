@@ -20,6 +20,8 @@ export type DropdownProps = {
   side?: Side;
   /** Alignment to the anchor. @defaultValue start */
   align?: Align;
+  /** Dark floating surface by default; inherit the surrounding palette to opt out. */
+  appearance?: "dark" | "inherit";
   className?: string;      // extra panel classes
   /** Maximum internal scroll height in CSS pixels. @defaultValue 320 */
   maxHeight?: number;
@@ -54,6 +56,7 @@ export function Dropdown({
   side = "auto",
   align = "start",
   className,
+  appearance = "dark",
   maxHeight = 320,
   bgColor,
   textColor,
@@ -65,6 +68,7 @@ export function Dropdown({
   // Panel classes: headless + optional local theme scope
   const panelClassName = cx(
     "tmbk-dropdown",
+    appearance === "dark" && "tmbk-dropdown--dark",
     themeScoped && "tmbk-theme",
     className
   );

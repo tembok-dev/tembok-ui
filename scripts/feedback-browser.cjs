@@ -27,9 +27,14 @@ async function verify(page) {
   await button('Tooltip').click();
   await button('Details').focus();
   await page.getByRole('tooltip').waitFor();
+  assert.equal(await page.getByRole('tooltip').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(26, 26, 26)');
   assert(await button('Details').evaluate(e => e === document.activeElement));
   await page.keyboard.press('Escape');
   await page.getByRole('tooltip').waitFor({state:'detached'});
+  await button('Inherited tooltip').focus();
+  await page.getByRole('tooltip').waitFor();
+  assert.equal(await page.getByRole('tooltip').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
+  await page.keyboard.press('Escape');
   await button('08:00').hover();
   await page.getByRole('tooltip').waitFor();
   await button('09:00').hover();
@@ -87,6 +92,11 @@ async function verify(page) {
   await page.getByLabel('Search table').first().fill('Sunset');
   await button('Expand Sunset / sunrise').click();
   await page.getByText('Relay details').click();
+  assert(await namedTable.locator('.tmbk-datatable__detail-row:not([hidden]) .tmbk-datatable__detail-cell').evaluate(cell => {
+    const style = getComputedStyle(cell), body = cell.querySelector('.tmbk-disclosure-body');
+    return parseFloat(style.paddingInlineStart) >= 32 && parseFloat(getComputedStyle(body).paddingInlineStart) > 0 &&
+      style.backgroundColor !== getComputedStyle(cell.parentElement.previousElementSibling).backgroundColor;
+  }), 'Table detail surface and nested body have distinct hierarchy');
   await page.getByLabel('Unit cost').fill('25');
   await page.getByText('$25.00').waitFor();
   for (const width of [1366,390,320]) {
@@ -96,6 +106,12 @@ async function verify(page) {
   }
 
   await button('Disclosure').click();
+  const nested = page.getByRole('button',{name:'Advanced settings'});
+  assert(await nested.evaluate(el => {
+    const parent = el.closest('.tmbk-disclosure-body');
+    return parseFloat(getComputedStyle(parent).paddingInlineStart) > 0 &&
+      el.getBoundingClientRect().left > parent.closest('.tmbk-disclosure-panel').getBoundingClientRect().left;
+  }), 'Nested sections are inset from their parent');
   for (const disclosure of await page.locator('.narrow-disclosure').all()) {
     assert(await disclosure.evaluate(section => {
       const trigger = section.querySelector('h3 button');
@@ -111,7 +127,7 @@ async function verify(page) {
   await page.setViewportSize({width:1280,height:800});
   await page.reload();
   await button('Overlays').click();
-  for (const [name,selector] of [['Open modal','.tmbk-modal-panel'],['Dropdown','.tmbk-popover']]) {
+  for (const [name,selector] of [['Open modal','.tmbk-modal-panel'],['Popover','.tmbk-popover'],['Inherited menu','.tmbk-popover']]) {
     const scope = page.locator('.playground');
     await scope.evaluate(el => {el.dataset.theme = 'dark';});
     await button(name).click();
@@ -126,10 +142,38 @@ async function verify(page) {
     await page.keyboard.press('Escape');
     await page.locator(selector).waitFor({state:'detached'});
   }
+  const scope = page.locator('.playground');
+  await scope.evaluate(el => {el.dataset.theme = 'light';});
+  await button('Dropdown').click();
+  const menu = page.locator('.tmbk-dropdown');
+  await menu.waitFor();
+  assert.equal(await menu.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(26, 26, 26)');
+  assert.equal(await menu.getByRole('menuitem').first().evaluate(el => getComputedStyle(el).color), 'rgb(245, 245, 245)');
+  await scope.evaluate(el => {el.dataset.theme = 'dark';});
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.tmbk-dropdown');
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.fillStyle = getComputedStyle(el).backgroundColor;
+    ctx.fillRect(0,0,1,1);
+    const [r,g,b] = ctx.getImageData(0,0,1,1).data;
+    return r > 26 && r < 60 && r === g && g === b;
+  });
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--tmbk-floating-bg','#334455');
+    document.documentElement.style.setProperty('--tmbk-floating-fg','#eeeeee');
+  });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.tmbk-dropdown')).backgroundColor === 'rgb(51, 68, 85)');
+  assert.equal(await menu.getByRole('menuitem').first().evaluate(el => getComputedStyle(el).color), 'rgb(238, 238, 238)');
+  await page.keyboard.press('Escape');
+  await menu.waitFor({state:'detached'});
+  await button('Tooltip').click();
+  await button('Details').focus();
+  await page.getByRole('tooltip').waitFor();
+  assert.equal(await page.getByRole('tooltip').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(51, 68, 85)');
 }
 
 (async () => {
-  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,args:['--no-sandbox']});
   try {
     await verify(await browser.newPage());
     console.log('PASS: tooltips, anchor, affix geometry, tables, disclosure, scoped overlays');

@@ -70,7 +70,7 @@ export function Disclosure({title, children, description, leading, metadata, act
     <div id={id} className="tmbk-disclosure-panel" data-expanded={open}
       aria-hidden={!open} ref={node => { node?.toggleAttribute('inert', !open); }}>
       <div><Accordion.Provider value={null}>{(open || !unmountOnExit) &&
-        (panelClassName ? <div className={panelClassName}>{children}</div> : children)}</Accordion.Provider></div>
+        <div className={['tmbk-disclosure-body', panelClassName].filter(Boolean).join(' ')}>{children}</div>}</Accordion.Provider></div>
     </div>
   </section>;
 }
