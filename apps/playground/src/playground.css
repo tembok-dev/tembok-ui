@@ -203,3 +203,4 @@ body { margin: 0; }
   margin-top:24px;
   gap:20px;
 }
+.report-examples { display:grid; grid-template-columns:minmax(0,1fr); width:min(100%,720px); gap:16px; }

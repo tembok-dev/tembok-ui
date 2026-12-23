@@ -35,3 +35,8 @@ export * from './utils';
 // Optional: default exports (only if you want `import Button from ...`)
 
 export { primaryForeground } from './utils/primaryContrast';
+
+import './styles/components/disclosure.css';
+export * from './Disclosure';
+export * from './Tooltip';
+export { usePortalTheme } from './hooks/usePortalTheme';

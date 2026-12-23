@@ -204,3 +204,17 @@
   font-size: 0.625rem;
   color: var(--tmbk-fg-muted);
 }
+
+.tmbk-field-control { --field-inset: .75rem; min-width:0; }
+[data-density="compact"] > .tmbk-field-control { --field-inset:.5rem; }
+[data-density="compact"] > .tmbk-field-control > .tmbk-input { padding-block:.3125rem; }
+.tmbk-field-control:has(> .tmbk-input-prefix, > .tmbk-input-suffix) > .tmbk-input {
+  padding-inline:calc(var(--field-inset) + var(--field-prefix,0px)) calc(var(--field-inset) + var(--field-suffix,0px));
+}
+.tmbk-field-control > :is(.tmbk-input-prefix,.tmbk-input-suffix) {
+  position:absolute; inset-block:0; display:flex; align-items:center;
+  font-size:.875rem; color:var(--tmbk-fg-muted); pointer-events:none;
+}
+.tmbk-input-prefix { inset-inline-start:var(--field-inset); padding-inline-end:.4rem; }
+.tmbk-input-suffix { inset-inline-end:var(--field-inset); padding-inline-start:.4rem; }
+.tmbk-input-suffix :is(button,a,input) { pointer-events:auto; }

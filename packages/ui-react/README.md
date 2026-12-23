@@ -11,7 +11,7 @@ Headless React UI components for the Tembok Design System - automatically styled
 No Tailwind configuration. No CSS imports.
 Just install and use.
 
-Package documentation targets version 0.0.24. Check the npm registry for the currently published version before using new APIs.
+Package documentation targets version 0.0.25. Check the npm registry for the currently published version before using new APIs.
 You can install prerelease builds using the @next tag if needed.
 
 --------------------------------------------------------------------
@@ -667,3 +667,47 @@ show({
 
 `action` may also be your own React button element. Standard action clicks do not dismiss automatically unless `dismissOnClick: true` is set; custom elements own their click handling. `duration` is milliseconds (default 4000); `duration <= 0` is sticky. `canClose` controls the close button. The provider supports `position="br" | "bl" | "tr" | "tl"`.
 
+
+## Reports and timelines in 0.0.25
+
+### Tooltips
+
+Use a single focusable trigger for short, noninteractive descriptions. For a chart with many marks, set one shared anchor from hover and focus events. Clear it on pointer exit, blur and dismissal. Keep a separate accessible name on each mark. The tooltip adds its ID to existing `aria-describedby` references and never moves focus.
+
+```tsx
+import { Tooltip } from '@tembok/ui-react';
+
+<Tooltip trigger={<button>Details</button>}>Hourly readings</Tooltip>
+<Tooltip anchorElement={activeMark} onDismiss={() => setActiveMark(null)}>
+  {reading}
+</Tooltip>
+```
+
+Hover waits 350 ms by default (`delay` in ms). Keyboard focus and nearby consecutive tooltips open immediately. Use Popover for interactive content. An external Popover anchor owns its click toggle. A trigger keeps its own ID when provided.
+
+### Expandable sections and report tables
+
+```tsx
+import { DataTable, Disclosure } from '@tembok/ui-react';
+
+const rows = [{ id: 'day', label: 'Day', count: 12, share: 0.4 }];
+<Disclosure title="Schedules" metadata="12 active" density="compact" defaultExpanded>
+  <DataTable data={rows} getRowId={row => row.id} density="compact"
+    columns={[
+      { id: 'label', label: 'Pattern', summaryLabel: 'Total', filterable: true },
+      { id: 'count', label: 'Count', sortable: true, format: { type: 'number' },
+        summaryValue: items => items.reduce((sum, item) => sum + item.count, 0) },
+      { id: 'share', label: 'Share', format: { type: 'percent', scale: 'fraction', precision: 1 } },
+    ]}
+    renderDetail={row => <p>{row.label} · {row.count} schedules</p>}
+  />
+</Disclosure>
+```
+
+- Disclosure supports `expanded` and `onExpandedChange`, or `defaultExpanded`. Closed content stays mounted and inert unless `unmountOnExit` is set. Keep title, description, leading, indicator and metadata noninteractive. Put independent controls in `actions`. Use `variant="divider"` for a separator. For one open section, use `DisclosureGroup` with unique child `value` strings and group `defaultValue` or controlled `value` / `onValueChange`.
+- Use a stable `getRowId` for updates, selection and expansion. The index fallback only suits fixed source order. Use `canExpand`, `expandedRowIds` / `onExpansionChange`, or `defaultExpandedRowIds`. Set `columnVisibility` by column ID. `alwaysVisible` takes priority over that map and `defaultVisible`.
+- `format` accepts a function or a typed object. Types include text, status (optional labels), number (optional Intl unit), currency (currency code), percent (fraction 0.4 or whole 40), duration (numeric value in the supplied unit), date and datetime. Use locale, numeric precision or date options as appropriate. Null stays blank and zero is rendered. `cell` overrides display. `sortAccessor`, `filterAccessor` and `matchesFilter(row, query)` customize raw ordering, search and column matching.
+- Opt into `enableSearch` or `enableColumnFilters` with `filterable: true` on individual columns. Search uses visible columns unless explicitly excluded. State is `{search?: string, columns?: Record<string,string>}`. Use `defaultFilters` or controlled `filters` with `onFiltersChange`. Filter controls request page zero. In server mode, handle filter, sort and pagination callbacks in the app and provide the resulting page and totalItems. The table does not process that page again.
+- Summaries use filtered rows by default. Choose `summaryScope="all"` for all client data or `"page"` for the displayed page. For server data, provide `summary` keyed by column ID. Only explicit page scope runs local aggregations on a server page. Use `maxHeight` and `stickySummary` for bounded scrolling. `loading`, `loadingText`, `error` and `emptyText` control table feedback.
+- Compact tables use natural widths. Use `naturalWidth` to opt in separately or `minWidth` per column. InputField accepts the same compact density. Prefix and suffix reserve measured space. Hide decorative icons from assistive technology and label interactive suffix buttons explicitly. Disable those independent actions separately.
+- Scope a palette with `data-theme="dark"` or `data-theme="light"`. Override base tokens at that boundary or supply explicit surface tokens there. Portals inherit computed colors and respond to changes while open.

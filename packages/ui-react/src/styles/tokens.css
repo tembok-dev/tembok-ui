@@ -1,4 +1,4 @@
-:root {
+:root, :where([data-theme="light"]) {
   /* Namespaced defaults are inherited by components, never reset on a
      component's own .tmbk-theme class. Product scopes can override freely. */
   --tmbk-bg:#fafafa; --tmbk-bg-light:#fff; --tmbk-bg-dark:#e4e4e7;
@@ -31,7 +31,11 @@
   --tmbk-motion-ease: cubic-bezier(.22,1,.36,1);
   color-scheme: light;
 }
-:root.dark, :root[data-theme="dark"], .dark, [data-theme="dark"] {
+:root.dark, :root[data-theme="dark"], :where(.dark, [data-theme="dark"]) {
+  --tmbk-surface: var(--tmbk-bg-light);
+  --tmbk-surface-raised: var(--tmbk-bg-light);
+  --tmbk-surface-text: var(--tmbk-fg);
+  --tmbk-surface-border: var(--tmbk-border);
   /* Dark defaults are inherited by descendants, including self-scoped controls. */
   --tmbk-error-text: #fca5a5;
   --tmbk-control-border: #858585;

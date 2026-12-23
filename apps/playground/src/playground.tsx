@@ -1,3 +1,4 @@
+import { ReportExamples, Timeline } from './ReportExamples';
 import { ModalExample } from './ModalExample';
 import { TembokLogo } from '@tembok/ui-react';
 import { useState } from 'react';
@@ -23,7 +24,7 @@ function PlaygroundMenuIcon({ name }: { name: 'edit' | 'copy' | 'delete' }) {
 }
 
 
-const sections = ['Modal', 'Buttons', 'Overlays', 'InputField', 'DataTable', 'Toast', 'Loaders', 'Grid & logo', 'Surfaces'] as const;
+const sections = ['Modal', 'Buttons', 'Overlays', 'InputField', 'DataTable', 'Toast', 'Loaders', 'Grid & logo', 'Reports', 'Timeline', 'Surfaces'] as const;
 const sectionPaths: Record<typeof sections[number], string> = {
   Modal: 'M3 5h18v14H3z M3 9h18 M17 7h1',
   Buttons: 'M3 7h18v10H3z M8 12h8',
@@ -33,6 +34,8 @@ const sectionPaths: Record<typeof sections[number], string> = {
   Toast: 'M5 16h14l-2-3V9a5 5 0 0 0-10 0v4z M10 20h4',
   Loaders: 'M12 3a9 9 0 1 0 9 9 M17 4l1 1 M20 7l.5 1',
   'Grid & logo': 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
+  Reports: 'M4 4h16v16H4z M8 16v-4 M12 16V8 M16 16v-6',
+  Timeline: 'M3 12h18 M6 8v8 M12 6v12 M18 8v8',
   Surfaces: 'M2 8l10-5 10 5-10 5z M2 12l10 5 10-5 M2 16l10 5 10-5',
 };
 
@@ -120,6 +123,8 @@ export function Playground() {
               .map(([key, value]) => key + ': ' + value + ';').join('\n')}</pre>}
             <div className="workbench-stage">
               {section === 'Modal' && <ModalExample />}
+              {section === 'Reports' && <ReportExamples />}
+              {section === 'Timeline' && <Timeline />}
                 {section === 'Buttons' && <div className="workbench-examples"><div className="workbench-example-label">Intents</div><div className="playground-actions"><Button intent="primary">Primary</Button><Button intent="secondary">Secondary</Button><Button intent="neutral">Neutral</Button><Button intent="ghost">Ghost</Button><Button intent="danger">Danger</Button><Button disabled>Disabled</Button><IconButton label="Favorite"><span aria-hidden="true">✦</span></IconButton></div><div className="workbench-example-label">Sizes</div><div className="playground-actions"><Button size="sm">Small</Button><Button size="md">Medium</Button><Button size="lg">Large</Button></div><div className="workbench-example-label">Icon buttons · 28px Edit / 32px Duplicate / disabled Delete</div><div className="playground-actions"><IconButton size="xs" intent="neutral" label="Compact edit"><PlaygroundMenuIcon name="edit" /></IconButton><IconButton size="xs" intent="ghost" label="Compact duplicate" style={{ ["--tmbk-icon-button-xs-size" as string]: "32px" }}><PlaygroundMenuIcon name="copy" /></IconButton><IconButton size="xs" intent="neutral" disabled label="Disabled compact delete"><PlaygroundMenuIcon name="delete" /></IconButton></div></div>}
                 {section === 'Overlays' && <div className="workbench-examples"><div className="workbench-example-label">Floating components</div><div className="playground-actions"><Button onClick={() => setModalOpen(true)}>Open modal</Button><Button intent="neutral" data-sidebar-open="qa-sidebar">Open sidebar</Button><Button intent="neutral" onClick={() => setSettingsOpen(true)}>Settings modal</Button><Button intent="danger" onClick={() => setConfirmOpen(true)}>Confirm action</Button><Popover trigger={<Button intent="neutral">Popover</Button>}><div className="fixture-content"><span>Popover content</span><button type="button">Focusable action</button></div></Popover><Dropdown trigger={<Button intent="neutral">Dropdown</Button>}><MenuItem icon={<PlaygroundMenuIcon name="edit" />} trailing="⌘ E">Edit</MenuItem><MenuItem icon={<PlaygroundMenuIcon name="copy" />}>Duplicate</MenuItem><MenuItem danger icon={<PlaygroundMenuIcon name="delete" />}>Delete</MenuItem></Dropdown></div><p className="workbench-hint">Try Escape, keyboard focus and clicking outside.</p></div>}
 

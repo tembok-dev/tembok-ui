@@ -47,7 +47,7 @@ try {
   mkdirSync(join(temp, 'src'));
   write('src/main.tsx', `import { createRoot } from 'react-dom/client';
 import { Button, IconButton, Modal, AlertDialog, Popover, Dropdown,
-  MenuItem, SideBar, ToastProvider, useToast, DataTable, InputField,
+  MenuItem, Disclosure, DisclosureGroup, Tooltip, SideBar, ToastProvider, useToast, DataTable, InputField,
   Loaders, DevGrid, TembokLogo, primaryForeground,
   type DataTableProps, type InputFieldProps, type ToastInput, type LoadersProps
 } from '@tembok/ui-react';
@@ -67,7 +67,11 @@ function Consumer() {
   return <div className="tmbk-theme">
     <Button onClick={() => show(toastOptions)}>Notify</Button>
     <IconButton label="Open" onClick={() => setOpen(true)}>+</IconButton>
-    <DataTable {...tableProps} />
+    <DisclosureGroup><Disclosure title="Report" value="report">
+      <DataTable {...tableProps} density="compact" enableSearch renderDetail={row => row.name} />
+    </Disclosure></DisclosureGroup>
+    <Tooltip trigger={<button>More</button>}>Details</Tooltip>
+    <Tooltip anchorElement={null}>Shared</Tooltip>
     <InputField {...inputProps} prefix={<span aria-hidden="true">Search</span>} suffix={<span>Clear</span>} />
     <Loaders {...loaderProps} />
     <TembokLogo />
