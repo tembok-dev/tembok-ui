@@ -52,6 +52,8 @@ function menuItems(panel: HTMLElement) {
 
 export interface PopoverProps {
   trigger?: ReactElement;
+  /** Let the trigger and its wrappers occupy the available container width. */
+  fullWidth?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean, reason: PopoverChangeReason) => void;
@@ -91,6 +93,7 @@ export interface PopoverProps {
  */
 export function Popover({
   trigger,
+  fullWidth = false,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -192,7 +195,7 @@ export function Popover({
   // Copy the trigger's inherited design tokens into the body-level portal.
   // Controlled context menus fall back to the supplied element or app root.
   usePortalTheme(panelRef, () => triggerRef.current ?? anchorElement ?? document.documentElement, isOpen,
-    [bgColor ? "--tmbk-bg" : "", textColor ? "--tmbk-fg" : "", borderColor ? "--tmbk-border" : ""].filter(Boolean));
+    [bgColor ? "--tmbk-bg" : "", bgColor ? "--tmbk-popover-bg" : "", textColor ? "--tmbk-fg" : "", textColor ? "--tmbk-popover-fg" : "", borderColor ? "--tmbk-border" : "", borderColor ? "--tmbk-popover-border" : ""].filter(Boolean));
 
   // Positioning engine (kept as-is)
   usePosition({ triggerRef, anchorRect, anchorElement, panelRef, arrowRef, side, align, offset, edgePad, isOpen });
@@ -341,9 +344,9 @@ export function Popover({
   // CSS variable overrides to avoid style bleeding
   const variableOverrides: React.CSSProperties = {
     ['--tmbk-layer-offset' as string]: layerOrder * 2,
-    ...(bgColor ? { ["--tmbk-bg" as any]: bgColor } : null),
-    ...(textColor ? { ["--tmbk-fg" as any]: textColor } : null),
-    ...(borderColor ? { ["--tmbk-border" as any]: borderColor } : null),
+    ...(bgColor ? { ["--tmbk-bg" as any]: bgColor, ["--tmbk-popover-bg" as any]:bgColor } : null),
+    ...(textColor ? { ["--tmbk-fg" as any]: textColor, ["--tmbk-popover-fg" as any]:textColor } : null),
+    ...(borderColor ? { ["--tmbk-border" as any]: borderColor, ["--tmbk-popover-border" as any]:borderColor } : null),
     ...(zIndex != null ? { zIndex } : null),
     ...(scrollMaxHeight != null ? { ["--tmbk-popover-scroll-limit" as string]: `${scrollMaxHeight}px` } : null),
   };
@@ -377,7 +380,7 @@ export function Popover({
   );
 
   return (
-    <div className="tmbk-popover-root">
+    <div className="tmbk-popover-root" data-full-width={fullWidth || undefined}>
       {trigger && <span ref={triggerRef} className="tmbk-popover-trigger">{triggerElement}</span>}
       {isOpen && typeof window !== "undefined" ? createPortal(panel, document.body) : null}
     </div>

@@ -6,26 +6,28 @@ import { usePortalTheme } from './hooks/usePortalTheme';
 export type TooltipProps = {
   children: ReactNode;
   delay?: number;
+  /** Dark floating surface by default; inherit the surrounding palette to opt out. */
+  appearance?: 'dark' | 'inherit';
   side?: Side;
   align?: Align;
   onDismiss?: () => void;
-} & ({ trigger: ReactElement; anchorElement?: never } | { trigger?: never; anchorElement: HTMLElement | null });
+} & ({ trigger: ReactElement; anchorElement?: never } | { trigger?: never; anchorElement: Element | null });
 
 let warmUntil = 0;
 
 /** A passive description. Shared mode is driven by the caller's active hover/focus anchor. */
-export function Tooltip({trigger, anchorElement, children, delay = 350, side = 'up', align, onDismiss}: TooltipProps) {
+export function Tooltip({trigger, anchorElement, children, delay = 350, appearance = 'dark', side = 'up', align, onDismiss}: TooltipProps) {
   const id = useId();
   const host = useRef<HTMLSpanElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<HTMLElement | null>(null);
-  const [shown, setShown] = useState<HTMLElement | null>(null);
+  const [active, setActive] = useState<Element | null>(null);
+  const [shown, setShown] = useState<Element | null>(null);
   const anchor = trigger ? active : anchorElement;
   const open = !!anchor && anchor === shown;
 
   useLayoutEffect(() => {
     if (!trigger) return;
-    const node = host.current?.firstElementChild as HTMLElement | null;
+    const node = host.current?.firstElementChild;
     if (!node) return;
     let hovering = false;
     let focused = node.matches(':focus-within');
@@ -86,6 +88,6 @@ export function Tooltip({trigger, anchorElement, children, delay = 350, side = '
 
   return <>
     {trigger && <span ref={host} style={{display:'contents'}}>{trigger}</span>}
-    {open && createPortal(<div role="tooltip" id={id} ref={panel} className="tmbk-tooltip">{children}</div>, document.body)}
+    {open && createPortal(<div role="tooltip" id={id} ref={panel} className="tmbk-tooltip" data-appearance={appearance}>{children}</div>, document.body)}
   </>;
 }

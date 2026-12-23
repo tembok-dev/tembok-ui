@@ -1,7 +1,7 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { Disclosure, DisclosureGroup, DataTable, Popover, Tooltip, type TableColumn } from '@tembok/ui-react';
+import { Disclosure, DisclosureGroup, DataTable, Dropdown, Popover, Tooltip, type TableColumn } from '@tembok/ui-react';
 
 let host: HTMLDivElement;
 let root: Root;
@@ -115,4 +115,140 @@ it('keeps summary scopes explicit and never treats server pages as full data', (
   expect(host.querySelectorAll('tbody tr')).toHaveLength(3);
   render(<DataTable {...props} dataMode="server" summary={{n:500}}/>);
   expect(host.querySelector('tfoot')?.textContent).toBe('500');
+});
+
+it('names tables with native captions or ARIA and opts into native row headers (#80)', () => {
+  const marked = cols.map(c => c.id === 'id' ? {...c, rowHeader:true} : c);
+  render(<><h2 id="inventory-heading">Inventory</h2>
+    <DataTable data={rows} columns={marked} caption="Linked sites" captionHidden/>
+    <DataTable data={rows} columns={cols} aria-labelledby="inventory-heading"/>
+    <DataTable data={rows} columns={cols} aria-label="Orders"/>
+    <DataTable data={rows} columns={cols}/>
+  </>);
+  const tables = host.querySelectorAll('table');
+  expect(tables[0].caption?.textContent).toBe('Linked sites');
+  expect(tables[0].caption?.className).toContain('caption--hidden');
+  expect(tables[0].querySelectorAll('tbody th[scope=row]')).toHaveLength(3);
+  expect(tables[0].querySelectorAll('tbody td')).toHaveLength(3);
+  expect(tables[1].getAttribute('aria-labelledby')).toBe('inventory-heading');
+  expect(tables[2].getAttribute('aria-label')).toBe('Orders');
+  expect(tables[3].caption).toBeNull();
+  expect(tables[3].querySelectorAll('tbody th')).toHaveLength(0);
+});
+
+it('keeps eligible closed details and form state in exportable DOM only when opted in (#81)', () => {
+  const props = {data:rows, columns:cols, getRowId:(r: typeof rows[number])=>r.id,
+    getRowLabel:(r: typeof rows[number])=>'Sample site '+r.id,
+    enableSelection:true, canExpand:(r: typeof rows[number])=>r.id !== 'c',
+    renderDetail:(r: typeof rows[number])=><label>Note {r.id}<input defaultValue="initial"/></label>};
+  render(<DataTable {...props}/>);
+  expect(host.textContent).not.toContain('Note a');
+  render(<DataTable {...props} keepDetailsMounted/>);
+  const button = host.querySelector<HTMLButtonElement>('[aria-label="Expand Sample site a"]')!;
+  const detailId = button.getAttribute('aria-controls')!;
+  const detail = document.getElementById(detailId)!;
+  expect(detail.hidden).toBe(true);
+  expect(detail.textContent).toContain('Note a');
+  expect(host.innerHTML).toContain('Note b');
+  expect(host.textContent).not.toContain('Note c');
+  expect(host.querySelector('[aria-label="Select row Sample site a"]')).not.toBeNull();
+  act(() => button.click());
+  expect(detail.hidden).toBe(false);
+  const input = detail.querySelector('input')!;
+  input.value = 'retained';
+  act(() => button.click());
+  expect(detail.hidden).toBe(true);
+  expect(detail.querySelector('input')).toBe(input);
+  act(() => button.click());
+  expect(input.value).toBe('retained');
+  render(<DataTable {...props} keepDetailsMounted labels={{
+    expandRow:name=>'Abrir '+name, collapseRow:name=>'Cerrar '+name, selectRow:name=>'Elegir '+name,
+  }}/>);
+  expect(button.getAttribute('aria-label')).toBe('Cerrar Sample site a');
+  expect(host.querySelector('[aria-label="Elegir Sample site a"]')).not.toBeNull();
+});
+
+it('supports native SVG tooltip anchors without a wrapper or cast (#82)', () => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const circle = document.createElementNS(svg.namespaceURI!, 'circle');
+  svg.append(circle);
+  host.append(svg);
+  circle.setAttribute('aria-describedby','reading-help');
+  render(<Tooltip anchorElement={circle} delay={0} side="right">Reading</Tooltip>);
+  const panel = document.querySelector('[role=tooltip]')!;
+  expect(circle.getAttribute('aria-describedby')).toBe('reading-help ' + panel.id);
+  render(null);
+  expect(circle.getAttribute('aria-describedby')).toBe('reading-help');
+  svg.remove();
+});
+
+it('positions lateral overlays, flips at edges, and clears stale arrow styles (#82)', () => {
+  const rect = (x:number,y:number) => new DOMRect(x,y,20,20);
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  render(<Popover defaultOpen trigger={<button>Open</button>} side="right" align="start">Panel</Popover>);
+  const trigger = host.querySelector<HTMLElement>('.tmbk-popover-trigger')!;
+  const panel = document.querySelector<HTMLElement>('.tmbk-popover')!;
+  const arrow = panel.querySelector<HTMLElement>('.tmbk-popover-arrow')!;
+  vi.spyOn(panel,'offsetWidth','get').mockReturnValue(100);
+  vi.spyOn(panel,'offsetHeight','get').mockReturnValue(80);
+  vi.spyOn(trigger,'getBoundingClientRect').mockReturnValue(rect(30,40));
+  window.dispatchEvent(new Event('resize'));
+  expect(panel.dataset.side).toBe('right');
+  expect(panel.style.left).toBe('60px');
+  expect(panel.style.top).toBe('40px');
+  expect(arrow.style.left).toBe('-6px');
+  vi.spyOn(trigger,'getBoundingClientRect').mockReturnValue(rect(width-35,height-40));
+  window.dispatchEvent(new Event('resize'));
+  expect(panel.dataset.side).toBe('left');
+  expect(Number.parseFloat(panel.style.left)).toBe(width-145);
+  expect(Number.parseFloat(panel.style.top)).toBe(height-96);
+  expect(arrow.style.left).toBe('');
+  expect(arrow.style.right).toBe('-6px');
+  render(<Popover defaultOpen trigger={<button>Open</button>} side="down">Panel</Popover>);
+  window.dispatchEvent(new Event('resize'));
+  expect(panel.dataset.side).toBe('up');
+  expect(arrow.style.right).toBe('');
+  expect(arrow.style.bottom).toBe('-6px');
+});
+
+it('opts into contained Popover width without changing inline defaults (#83)', () => {
+  render(<><Popover fullWidth trigger={<button style={{width:'100%'}}>Wide</button>}>Panel</Popover>
+    <Popover trigger={<button>Inline</button>}>Panel</Popover></>);
+  const wrappers=host.querySelectorAll('.tmbk-popover-root');
+  expect(wrappers[0].getAttribute('data-full-width')).toBe('true');
+  expect(wrappers[1].hasAttribute('data-full-width')).toBe(false);
+  click('button');
+  expect(document.querySelector('.tmbk-popover')).not.toBeNull();
+});
+
+it('groups wrapping text apart from the disclosure indicator and forwards styling (#84)', () => {
+  render(<Disclosure title="Evidence and methodology" metadata="Available history shorter than requested"
+    actions={<button id="edit">Edit</button>} className="report-frame" style={{width:240}} panelClassName="report-body">Body</Disclosure>);
+  const section = host.querySelector<HTMLElement>('.report-frame')!;
+  const trigger = section.querySelector('h3 button')!;
+  expect(section.style.width).toBe('240px');
+  expect(trigger.querySelector('.tmbk-disclosure-content')?.textContent).toContain('Available history shorter than requested');
+  expect(trigger.lastElementChild?.className).toBe('tmbk-disclosure-icon');
+  expect(section.querySelector('.report-body')?.textContent).toBe('Body');
+  click('#edit');
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  click('h3 button');
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+});
+
+it('defaults floating menus and tooltips to dark, with an explicit inherit opt-out', () => {
+  const mark = document.createElement('button');
+  host.append(mark);
+  render(<Tooltip anchorElement={mark}>Reading</Tooltip>);
+  expect(document.querySelector('[role=tooltip]')?.getAttribute('data-appearance')).toBe('dark');
+  render(<Tooltip anchorElement={mark} appearance="inherit">Reading</Tooltip>);
+  expect(document.querySelector('[role=tooltip]')?.getAttribute('data-appearance')).toBe('inherit');
+  render(<Dropdown defaultOpen bgColor="#123456" textColor="#ffffff" trigger={<button>Menu</button>}><button>Edit</button></Dropdown>);
+  const panel = document.querySelector<HTMLElement>('.tmbk-dropdown')!;
+  expect(panel.classList.contains('tmbk-dropdown--dark')).toBe(true);
+  expect(panel.style.getPropertyValue('--tmbk-popover-bg')).toBe('#123456');
+  expect(panel.style.getPropertyValue('--tmbk-popover-fg')).toBe('#ffffff');
+  render(<Dropdown defaultOpen appearance="inherit" trigger={<button>Menu</button>}><button>Edit</button></Dropdown>);
+  expect(document.querySelector('.tmbk-dropdown')?.classList.contains('tmbk-dropdown--dark')).toBe(false);
 });

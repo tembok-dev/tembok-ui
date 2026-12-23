@@ -2,6 +2,16 @@
 
 Changes to the React package are recorded here for application developers.
 
+## 0.0.26 — 2026-12-23 (source release; npm publication pending)
+
+- Disclosure bodies and expanded table details establish parent-child hierarchy with logical insets, spacing and a subtle detail surface.
+- Tooltip and Dropdown default to a shared dark floating surface, elevated in dark mode; opt out with `appearance="inherit"` or customize global floating tokens. General Popover remains theme-inheriting.
+- DataTable supports native captions, visually hidden captions, ARIA table names and opt-in native row headers (#80).
+- DataTable can keep collapsed detail rows in the DOM for standalone HTML exports; row controls accept human-readable and localized names (#81).
+- Tooltip accepts SVG anchors. Tooltip, Popover and Dropdown support preferred left/right placement, opposite-side flipping and viewport clamping; legacy auto placement stays vertical (#82).
+- Popover adds opt-in full-width triggers while preserving inline defaults (#83).
+- Disclosure keeps its indicator on the first line when text wraps and supports root class/style and content class customization (#84).
+
 ## 0.0.25 — 2026-12-23
 
 - Organize Playground recipes by component, with dedicated Tooltip and Disclosure pages.

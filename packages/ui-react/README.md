@@ -11,7 +11,7 @@ Headless React UI components for the Tembok Design System - automatically styled
 No Tailwind configuration. No CSS imports.
 Just install and use.
 
-Package documentation targets version 0.0.25. Check the npm registry for the currently published version before using new APIs.
+Package documentation targets version 0.0.26 (source release). Check the npm registry for the currently published version before using new APIs.
 You can install prerelease builds using the @next tag if needed.
 
 --------------------------------------------------------------------
@@ -49,7 +49,7 @@ Common tokens: `--tmbk-primary`, `--tmbk-primary-fg`, `--tmbk-bg`, `--tmbk-bg-li
 
 `tone="red" | "lime" | "cyan" | "ink"` remains available for deliberate Tembok brand color choices. The generic default is now neutral.
 
-**Portaled components:** Modal, Popover and Dropdown render outside the local DOM tree but now copy documented semantic CSS tokens from their opening location into their portaled root. No theme provider or manual document.body styling is needed. App-specific scopes and nested themes work when the triggering element is inside the intended scope.
+**Portaled components:** Modal, Popover, Tooltip and Dropdown render outside the local DOM tree but now copy documented semantic CSS tokens from their opening location into their portaled root. No theme provider or manual document.body styling is needed. App-specific scopes and nested themes work when the triggering element is inside the intended scope.
 
 ```tsx
 <div className="my-product">
@@ -60,7 +60,7 @@ Common tokens: `--tmbk-primary`, `--tmbk-primary-fg`, `--tmbk-bg`, `--tmbk-bg-li
 </div>
 ```
 
-Floating surfaces can intentionally use a different appearance than the app. Set `--tmbk-popover-bg`, `--tmbk-popover-fg`, and `--tmbk-popover-border` on the existing product scope; both Popover and Dropdown inherit them, including in light mode. `--tmbk-menu-hover` controls MenuItem hover. These tokens do not recolor ordinary Buttons or Modals.
+Tooltip and Dropdown default to a dark raised surface, including in light apps. In dark apps the surface is slightly elevated above the ordinary raised surface. Use `appearance="inherit"` on either component to follow the surrounding light/dark palette instead. General Popover continues to inherit the surrounding palette. Set global `--tmbk-floating-bg`, `--tmbk-floating-fg`, and `--tmbk-floating-border` to customize the shared dark appearance; optional `--tmbk-tooltip-bg`, `--tmbk-tooltip-fg` and `--tmbk-tooltip-border` customize tooltips only. Set `--tmbk-popover-bg`, `--tmbk-popover-fg`, and `--tmbk-popover-border` on the existing product scope; both Popover and Dropdown inherit them, including in light mode. `--tmbk-menu-hover` controls MenuItem hover. These tokens do not recolor ordinary Buttons or Modals.
 
 The same .my-product CSS token overrides apply to the Dropdown surface. Explicit per-instance color overrides take precedence. For triggerless context menus, pass `anchorElement` for a specific local theme; otherwise root values are used. Class/style changes on theme ancestors are observed while open. Arbitrary host CSS classes and unrelated custom properties are not copied.
 
@@ -344,6 +344,16 @@ export default function Example() {
 }
 ```
 
+For select-like triggers, set `fullWidth` on Popover. Both trigger wrappers fill their container while ordinary inline popovers keep their existing layout.
+
+```tsx
+<div style={{ width: 320 }}>
+  <Popover fullWidth align="start" trigger={<button style={{ width: '100%' }}>All sites</button>}>
+    Filter sites
+  </Popover>
+</div>
+```
+
 ### Controlled Popover and context menus
 
 `Popover` and `Dropdown` support the same optional controlled behavior:
@@ -470,7 +480,7 @@ Dark mode activates automatically via .dark or [data-theme="dark"].
 
 ## Changelog
 
-Version 0.0.24 improves overlay focus and dismissal, input suggestions, keyboard navigation, and reduced motion. See the [React changelog](https://github.com/tembok-dev/tembok-ui/blob/main/packages/ui-react/CHANGELOG.md) for the complete release history.
+Version 0.0.26 improves accessible reporting tables, exportable collapsed details, SVG chart tooltips, lateral overlay placement, full-width Popover triggers, and responsive nested disclosures. Tooltip and Dropdown now default to a customizable dark floating surface; use `appearance="inherit"` to retain theme-following behavior. See the [React changelog](https://github.com/tembok-dev/tembok-ui/blob/main/packages/ui-react/CHANGELOG.md) for the complete release history.
 
 ## License
 
@@ -668,7 +678,7 @@ show({
 `action` may also be your own React button element. Standard action clicks do not dismiss automatically unless `dismissOnClick: true` is set; custom elements own their click handling. `duration` is milliseconds (default 4000); `duration <= 0` is sticky. `canClose` controls the close button. The provider supports `position="br" | "bl" | "tr" | "tl"`.
 
 
-## Reports and timelines in 0.0.25
+## Reports and timelines
 
 ### Tooltips
 
@@ -678,10 +688,12 @@ Use a single focusable trigger for short, noninteractive descriptions. For a cha
 import { Tooltip } from '@tembok/ui-react';
 
 <Tooltip trigger={<button>Details</button>}>Hourly readings</Tooltip>
-<Tooltip anchorElement={activeMark} onDismiss={() => setActiveMark(null)}>
+<Tooltip anchorElement={activeMark} side="right" onDismiss={() => setActiveMark(null)}>
   {reading}
 </Tooltip>
 ```
+
+Shared anchors accept any DOM `Element`, including SVG circles, paths and bars. Use `side="left"` or `side="right"` for lateral tooltips, popovers and dropdowns; placement flips to the opposite side if it has more usable space and clamps to the viewport. `align` sets alignment along the cross-axis (vertical for lateral placement). Legacy `side="auto"` continues to choose above/below.
 
 Hover waits 350 ms by default (`delay` in ms). Keyboard focus and nearby consecutive tooltips open immediately. Use Popover for interactive content. An external Popover anchor owns its click toggle. A trigger keeps its own ID when provided.
 
@@ -691,10 +703,11 @@ Hover waits 350 ms by default (`delay` in ms). Keyboard focus and nearby consecu
 import { DataTable, Disclosure } from '@tembok/ui-react';
 
 const rows = [{ id: 'day', label: 'Day', count: 12, share: 0.4 }];
-<Disclosure title="Schedules" metadata="12 active" density="compact" defaultExpanded>
-  <DataTable data={rows} getRowId={row => row.id} density="compact"
+<Disclosure title="Schedules" metadata="12 active" density="compact" defaultExpanded className="report-section">
+  <DataTable data={rows} getRowId={row => row.id} getRowLabel={row => row.label} density="compact"
+    caption="Schedule details" captionHidden keepDetailsMounted
     columns={[
-      { id: 'label', label: 'Pattern', summaryLabel: 'Total', filterable: true },
+      { id: 'label', label: 'Pattern', rowHeader: true, summaryLabel: 'Total', filterable: true },
       { id: 'count', label: 'Count', sortable: true, format: { type: 'number' },
         summaryValue: items => items.reduce((sum, item) => sum + item.count, 0) },
       { id: 'share', label: 'Share', format: { type: 'percent', scale: 'fraction', precision: 1 } },
@@ -705,6 +718,9 @@ const rows = [{ id: 'day', label: 'Day', count: 12, share: 0.4 }];
 ```
 
 - Disclosure supports `expanded` and `onExpandedChange`, or `defaultExpanded`. Closed content stays mounted and inert unless `unmountOnExit` is set. Keep title, description, leading, indicator and metadata noninteractive. Put independent controls in `actions`. Use `variant="divider"` for a separator. For one open section, use `DisclosureGroup` with unique child `value` strings and group `defaultValue` or controlled `value` / `onValueChange`.
+- Use `className` / `style` on the Disclosure root, and `panelClassName` on the inner content for custom padding. Expanded bodies have a small logical inset and vertical spacing by default; override `--tmbk-disclosure-inset`, `--tmbk-disclosure-body-gap`, or `--tmbk-disclosure-body-end` as needed (use `0px` for flush content). DataTable detail cells similarly use `--tmbk-table-detail-inset` and `--tmbk-table-detail-bg` to distinguish details from parent rows. The indicator stays beside the first line while title and metadata wrap.
+- Name tables via `caption` (with `captionHidden` if a visible heading is redundant), `aria-label`, or `aria-labelledby`. Mark identifying columns with `rowHeader: true` for native row-header semantics without changing their styling.
+- By default collapsed table details unmount. Enable `keepDetailsMounted` to retain hidden details for DOM-based exports; this retains only currently rendered rows, not filtered-out or paginated-away rows. A standalone export must provide its own reveal/print behavior. Use `getRowLabel` for human-readable row controls (ID fallback); `labels.expandRow`, `labels.collapseRow` and `labels.selectRow` accept functions for localization.
 - Use a stable `getRowId` for updates, selection and expansion. The index fallback only suits fixed source order. Use `canExpand`, `expandedRowIds` / `onExpansionChange`, or `defaultExpandedRowIds`. Set `columnVisibility` by column ID. `alwaysVisible` takes priority over that map and `defaultVisible`.
 - `format` accepts a function or a typed object. Types include text, status (optional labels), number (optional Intl unit), currency (currency code), percent (fraction 0.4 or whole 40), duration (numeric value in the supplied unit), date and datetime. Use locale, numeric precision or date options as appropriate. Null stays blank and zero is rendered. `cell` overrides display. `sortAccessor`, `filterAccessor` and `matchesFilter(row, query)` customize raw ordering, search and column matching.
 - Opt into `enableSearch` or `enableColumnFilters` with `filterable: true` on individual columns. Search uses visible columns unless explicitly excluded. State is `{search?: string, columns?: Record<string,string>}`. Use `defaultFilters` or controlled `filters` with `onFiltersChange`. Filter controls request page zero. In server mode, handle filter, sort and pagination callbacks in the app and provide the resulting page and totalItems. The table does not process that page again.

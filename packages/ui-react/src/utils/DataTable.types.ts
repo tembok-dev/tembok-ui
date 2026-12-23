@@ -31,6 +31,8 @@ export interface TableColumn<TData> {
     }) => ReactNode;
 
     isPrimary?: boolean;
+    /** Render body cells as native row headers, independently of the primary column. */
+    rowHeader?: boolean;
     alwaysVisible?: boolean;
     defaultVisible?: boolean;
 
@@ -66,7 +68,14 @@ export interface DataTableProps<TData> {
     summary?: Record<string, ReactNode>;
     stickySummary?: boolean;
     maxHeight?: number | string;
+    /** Accessible table name; visible by default. */
+    caption?: ReactNode;
+    captionHidden?: boolean;
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
     renderDetail?: (row: TData) => ReactNode;
+    /** Retain collapsed details for DOM-based exports. Only rendered page rows are retained. */
+    keepDetailsMounted?: boolean;
     canExpand?: (row: TData) => boolean;
     expandedRowIds?: RowId[];
     defaultExpandedRowIds?: RowId[];
@@ -79,6 +88,8 @@ export interface DataTableProps<TData> {
 
     /** Stable row identifier. Recommended for selection and reordered datasets. */
     getRowId?:  (row: TData, index: number) => RowId;
+    /** Human-readable name for row selection and disclosure controls. Defaults to the row ID. */
+    getRowLabel?: (row: TData) => string;
     onRowClick?: (row: TData) => void;
 
     /** --- Selection API (already done) --- */
@@ -127,8 +138,13 @@ export interface DataTableProps<TData> {
 
     /** Text for the empty data state. Defaults to English. */
     emptyText?: string;
-    /** Localizable pagination labels. */
-    labels?: { previous?: string; next?: string; page?: string; of?: string; records?: string };
+    /** Localizable pagination and row-control labels. */
+    labels?: {
+        previous?: string; next?: string; page?: string; of?: string; records?: string;
+        expandRow?: (label: string) => string;
+        collapseRow?: (label: string) => string;
+        selectRow?: (label: string) => string;
+    };
 
     /** Styles */
     className?: string;

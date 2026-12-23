@@ -7,7 +7,7 @@ const schedules = [
   {pattern:'19:00 → 00:00', count:8}, {pattern:'06:00 → 23:00', count:2}, {pattern:'18:00 → 00:00', count:2},
 ];
 const columns: TableColumn<typeof schedules[number]>[] = [
-  {id:'pattern', label:'Pattern', summaryLabel:'Total active schedules', filterable:true},
+  {id:'pattern', label:'Pattern', rowHeader:true, summaryLabel:'Total active schedules', filterable:true},
   {id:'count', label:'Schedules', sortable:true, format:{type:'number'},
     summaryValue:rows => rows.reduce((n,r) => n + r.count, 0)},
   {id:'share', label:'% of schedules', accessor:r => r.count / 62,
@@ -20,12 +20,12 @@ export function TableExamples() {
   const [filters, setFilters] = useState<TableFilters>({});
   return <div className="report-examples">
     <section className="example-group"><h3>Schedule summary</h3>
-      <DataTable data={schedules} columns={columns} density="compact" enableSorting={false}/>
+      <DataTable caption="Schedule summary" captionHidden data={schedules} columns={columns} density="compact" enableSorting={false}/>
     </section>
     <section className="example-group"><h3>Search, sort and expand rows</h3>
-      <DataTable data={schedules} columns={columns} getRowId={r => r.pattern} density="compact"
+      <DataTable caption="Schedule details" captionHidden data={schedules} columns={columns} getRowId={r => r.pattern} getRowLabel={r => r.pattern} density="compact" keepDetailsMounted
         enableSearch enableColumnFilters summaryScope="filtered"
-        renderDetail={r => <Disclosure title="Relay details">{r.count} schedules · {r.pattern}</Disclosure>}/>
+        renderDetail={r => <Disclosure title="Relay details" density="compact">{r.count} schedules · {r.pattern}</Disclosure>}/>
     </section>
     <section className="example-group"><h3>Editable inventory</h3>
       <DataTable density="compact" data={[{id:'A', cost: Number(cost), date:'2026-12-17T15:00Z', state:'Ready'}]}
@@ -60,6 +60,14 @@ export function DisclosureExamples() {
         <DataTable data={schedules} columns={columns} density="compact" enableSorting={false}/>
       </Disclosure>
     </div>
+    <div className="example-group"><h3>Narrow disclosure</h3>
+      <Disclosure className="narrow-disclosure" style={{width:'min(240px, 100%)'}} title="Evidence and methodology"
+        metadata="Available history shorter than requested">Evidence details</Disclosure>
+      <Disclosure className="narrow-disclosure" style={{width:'min(240px, 100%)'}} title="Evidence and methodology"
+        metadata="Available history shorter than requested" actions={<IconButton label="Edit evidence" intent="ghost">✎</IconButton>}>
+        Evidence details with action
+      </Disclosure>
+    </div>
     <div className="example-group"><h3>Single-open group</h3>
       <DisclosureGroup defaultValue="a">
         <Disclosure title="General" value="a" variant="divider">General preferences</Disclosure>
@@ -80,7 +88,8 @@ function ServerExample({filters,onFiltersChange}: {filters:TableFilters; onFilte
 
 export function TooltipExamples() {
   const [mark,setMark] = useState<HTMLElement | null>(null);
-  const [side,setSide] = useState<'up'|'down'>('up');
+  const [side,setSide] = useState<'up'|'down'|'left'|'right'>('up');
+  const [svgMark,setSvgMark] = useState<SVGElement | null>(null);
   const [delay,setDelay] = useState(350);
   return <div className="report-examples">
     <section className="example-group">
@@ -88,6 +97,7 @@ export function TooltipExamples() {
       <div className="playground-actions">
         <Tooltip trigger={<IconButton label="Edit document" intent="neutral"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 16v4h4L20 8l-4-4z M14 6l4 4"/></svg></IconButton>}>Edit document</Tooltip>
         <Tooltip trigger={<Button intent="neutral">Details</Button>}>Hourly readings</Tooltip>
+        <Tooltip appearance="inherit" trigger={<Button intent="neutral">Inherited tooltip</Button>}>Uses app palette</Tooltip>
         <Tooltip trigger={<button type="button" className="tool truncated-example">Quarterly operational report.pdf</button>}>Quarterly operational report.pdf</Tooltip>
       </div>
       <p className="workbench-hint">Hover or tab to each trigger. Press Escape to dismiss.</p>
@@ -95,7 +105,7 @@ export function TooltipExamples() {
     <section className="example-group">
       <h3>Placement and delay</h3>
       <div className="playground-actions">
-        <label>Placement <select value={side} onChange={e => setSide(e.target.value as 'up'|'down')}><option value="up">Above</option><option value="down">Below</option></select></label>
+        <label>Placement <select value={side} onChange={e => setSide(e.target.value as typeof side)}><option value="up">Above</option><option value="down">Below</option><option value="left">Left</option><option value="right">Right</option></select></label>
         <label>Delay <select value={delay} onChange={e => setDelay(Number(e.target.value))}><option value={0}>Immediate</option><option value={350}>350 ms</option><option value={600}>600 ms</option></select></label>
         <Tooltip trigger={<Button intent="neutral">Preview</Button>} side={side} delay={delay}>Tooltip preview</Tooltip>
       </div>
@@ -114,6 +124,19 @@ export function TooltipExamples() {
       </div>
       <p className="workbench-hint">Move between marks to reuse one tooltip.</p>
     </section>
+    <section className="example-group">
+      <h3>SVG chart marks</h3>
+      <svg width="240" height="112" viewBox="0 0 240 112" style={{maxWidth:'100%'}} role="group" aria-label="Hourly readings chart">
+        {[36,64,48,80].map((value,i) => <rect key={i} x={12+i*60} y={100-value} width="36" height={value}
+          rx="4" fill="var(--tmbk-primary)" tabIndex={0} role="img" aria-label={`Hour ${8+i}: ${value} W`}
+          onMouseEnter={e => setSvgMark(e.currentTarget)}
+          onMouseLeave={e => setSvgMark(e.currentTarget.matches(':focus') ? e.currentTarget : null)}
+          onFocus={e => setSvgMark(e.currentTarget)} onBlur={() => setSvgMark(null)}/>)}
+      </svg>
+      <Tooltip anchorElement={svgMark} side={side} delay={delay} onDismiss={() => setSvgMark(null)}>
+        {svgMark?.getAttribute('aria-label')}
+      </Tooltip>
+    </section>
   </div>;
 }
 
@@ -124,6 +147,11 @@ export function AnchorExample() {
     <div className="playground-actions">
       <Button intent="neutral" onClick={e => setAnchor(anchor ? null : e.currentTarget)}>Toggle anchor</Button>
       <Popover open={!!anchor} anchorElement={anchor} onOpenChange={v => {if (!v) setAnchor(null)}} ariaLabel="Reading">Reading details</Popover>
+    </div>
+    <div style={{width:'min(320px, 100%)'}}>
+      <Popover fullWidth align="start" trigger={<Button intent="neutral" style={{width:'100%'}}>All sites</Button>}>
+        Filter sites
+      </Popover>
     </div>
   </div>;
 }

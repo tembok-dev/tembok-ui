@@ -358,7 +358,8 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
       <div className="tmbk-datatable__scroll" style={props.maxHeight != null ? {maxHeight:props.maxHeight, overflowY:'auto'} : undefined}>
         <div className="tmbk-datatable__scroll-hint" />
 
-        <table className={tableCls}>
+        <table className={tableCls} aria-label={props['aria-label']} aria-labelledby={props['aria-labelledby']}>
+          {props.caption != null && <caption className={props.captionHidden ? 'tmbk-datatable__caption--hidden' : 'tmbk-datatable__caption'}>{props.caption}</caption>}
           <thead className={headCls}>
             <tr>
               {props.renderDetail && <th aria-label="Details" />}
@@ -436,6 +437,8 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
               pageRows.map(({ row, rowId }, rowIndex) => {
                 const expandable = !!props.renderDetail && (props.canExpand?.(row) ?? true);
                 const open = expandable && expanded.has(rowId);
+                const mountDetail = expandable && (open || props.keepDetailsMounted);
+                const rowLabel = props.getRowLabel?.(row) ?? String(rowId);
                 const detailId = detailPrefix + '-' + encodeURIComponent(String(rowId));
                 const clickable = !!onRowClick;
                 const isSelected = selectedSet.has(rowId);
@@ -453,6 +456,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                   <Fragment key={rowId}>
                   <tr
                     className={rowClasses}
+                    data-retained-stripe={props.keepDetailsMounted ? rowIndex % 2 === 0 : undefined}
                     onClick={
                       clickable ? event => {
                         if (event.defaultPrevented || !event.currentTarget.contains(event.target as Node)) return;
@@ -462,8 +466,9 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                     }
                   >
                     {props.renderDetail && <td className="tmbk-table-detail-toggle">
-                      {expandable && <button type="button" aria-expanded={open} aria-controls={open ? detailId : undefined}
-                        aria-label={(open ? 'Collapse ' : 'Expand ') + String(rowId)} onClick={() => toggleDetail(rowId)}>
+                      {expandable && <button type="button" aria-expanded={open} aria-controls={mountDetail ? detailId : undefined}
+                        aria-label={open ? labels?.collapseRow?.(rowLabel) ?? 'Collapse ' + rowLabel
+                          : labels?.expandRow?.(rowLabel) ?? 'Expand ' + rowLabel} onClick={() => toggleDetail(rowId)}>
                         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
                           <path d="M5 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5"/>
                         </svg>
@@ -477,7 +482,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                         <input
                           type="checkbox"
                           checked={isSelected}
-                          aria-label={`Select row ${rowId}`}
+                          aria-label={labels?.selectRow?.(rowLabel) ?? 'Select row ' + rowLabel}
                           onChange={() => toggleRowSelection(rowId)}
                         />
                       </td>
@@ -516,14 +521,15 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                           (natural ? 0 : DEFAULT_COLUMN_MIN_WIDTH),
                       };
 
+                      const Cell = column.rowHeader ? 'th' : 'td';
                       return (
-                        <td key={column.id} className={cellClasses} style={style}>
+                        <Cell key={column.id} scope={column.rowHeader ? 'row' : undefined} className={cellClasses} style={style}>
                           {content}
-                        </td>
+                        </Cell>
                       );
                     })}
                   </tr>
-                  {open && <tr id={detailId}><td colSpan={columnCount}>{props.renderDetail?.(row)}</td></tr>}
+                  {mountDetail && <tr id={detailId} hidden={!open} className="tmbk-datatable__detail-row"><td className="tmbk-datatable__detail-cell" colSpan={columnCount}>{props.renderDetail?.(row)}</td></tr>}
                   </Fragment>
                 );
               })

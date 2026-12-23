@@ -41,7 +41,7 @@
   border-radius: var(--tmbk-radius-control, .5rem);
   padding: .5rem .75rem;           /* = py-2 px-3 */
   font-size: .875rem;              /* = text-sm */
-  color: var(--tmbk-fg);
+  color: var(--tmbk-overlay-fg);
   background: transparent;
   border: 0;
   text-decoration: none;
@@ -57,7 +57,7 @@
        .tmbk-dropdown.tmbk-theme .tmbk-dropdown-wrap > * > a:hover,
        .tmbk-dropdown.tmbk-theme .tmbk-dropdown-wrap > * > button:hover,
        .tmbk-dropdown.tmbk-theme .tmbk-dropdown-wrap > ul > li > *:hover) {
-  background-color: color-mix(in oklab, var(--tmbk-bg-light) 70%, transparent);
+  background-color: var(--tmbk-menu-hover,color-mix(in srgb,currentColor 9%,transparent));
 }
 
 /* Focus-visible ring (uses theme ring + bg) */
@@ -67,7 +67,8 @@
        .tmbk-dropdown.tmbk-theme .tmbk-dropdown-wrap > * > a:focus-visible,
        .tmbk-dropdown.tmbk-theme .tmbk-dropdown-wrap > * > button:focus-visible,
        .tmbk-dropdown.tmbk-theme .tmbk-dropdown-wrap > ul > li > *:focus-visible) {
-  box-shadow: 0 0 0 2px var(--tmbk-ring), 0 0 0 4px var(--tmbk-bg);
+  outline: 2px solid color-mix(in srgb,currentColor 70%,transparent);
+  outline-offset: -2px;
 }
 
 /* Disabled */
@@ -90,7 +91,7 @@
        .tmbk-dropdown.tmbk-theme .tmbk-dropdown-wrap > * > hr) {
   margin: .25rem 0;
   border: 0;
-  border-top: 1px solid color-mix(in oklab, var(--tmbk-border) 60%, transparent);
+  border-top: 1px solid color-mix(in oklab, var(--tmbk-overlay-border) 60%, transparent);
   background: transparent;
   height: 0;
 }
@@ -106,7 +107,13 @@
   line-height: 1;
 }
 
-.tmbk-popover.tmbk-dropdown { padding:5px; min-width:176px; --tmbk-menu-hover:color-mix(in srgb,var(--tmbk-surface-text,var(--tmbk-fg)) 7%,transparent); }
+.tmbk-popover.tmbk-dropdown { padding:5px; min-width:176px; }
+/* Existing explicit Popover tokens still win over the default menu palette. */
+.tmbk-popover.tmbk-dropdown--dark {
+  --tmbk-overlay-bg:var(--tmbk-popover-bg,var(--tmbk-floating-bg,var(--tmbk-floating-default-bg)));
+  --tmbk-overlay-fg:var(--tmbk-popover-fg,var(--tmbk-floating-fg,var(--tmbk-floating-default-fg)));
+  --tmbk-overlay-border:var(--tmbk-popover-border,var(--tmbk-floating-border,var(--tmbk-floating-default-border)));
+}
 .tmbk-dropdown .tmbk-dropdown-wrap { overflow:visible; }
 
 /* Keep the arrow visually attached but behind menu-row hover surfaces. */

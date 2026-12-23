@@ -1,13 +1,13 @@
 import { useEffect, RefObject } from 'react';
 
-export type Side = 'auto' | 'down' | 'up';
+export type Side = 'auto' | 'down' | 'up' | 'left' | 'right';
 export type Align = 'start' | 'center' | 'end';
 export type VirtualAnchor = { x: number; y: number; width?: number; height?: number };
 
-interface PositionConfig<T extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement, A extends HTMLElement = HTMLElement> {
+interface PositionConfig<T extends Element = HTMLElement, P extends HTMLElement = HTMLElement, A extends HTMLElement = HTMLElement> {
   triggerRef: RefObject<T>;
   anchorRect?: VirtualAnchor | DOMRect | null;
-  anchorElement?: HTMLElement | null;
+  anchorElement?: Element | null;
   panelRef: RefObject<P>;
   arrowRef?: RefObject<A>;
   side?: Side;
@@ -20,7 +20,7 @@ interface PositionConfig<T extends HTMLElement = HTMLElement, P extends HTMLElem
 /** Position a portaled surface against the visible viewport.
  * Explicit sides are preferences: flip when the opposite side fits better.
  */
-export function usePosition<T extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement, A extends HTMLElement = HTMLElement>({
+export function usePosition<T extends Element = HTMLElement, P extends HTMLElement = HTMLElement, A extends HTMLElement = HTMLElement>({
   triggerRef, anchorRect, anchorElement, panelRef, arrowRef, side = 'auto', align = 'center',
   offset = 10, edgePad = 16, isOpen,
 }: PositionConfig<T, P, A>) {
@@ -47,18 +47,24 @@ export function usePosition<T extends HTMLElement = HTMLElement, P extends HTMLE
       // viewport/anchor geometry changes, never by toggling panel overflow.
       const scrollViewport = panel.querySelector<HTMLElement>('.tmbk-popover-scroll');
       panel.style.removeProperty('--tmbk-popover-content-maxh');
+      panel.style.setProperty('--tmbk-position-maxw', `${Math.max(0, vw - edgePad * 2)}px`);
       const width = panel.offsetWidth;
       const height = panel.offsetHeight;
-      const below = Math.max(0, bottom - edgePad - tr.bottom - offset);
-      const above = Math.max(0, tr.top - offset - vy - edgePad);
+      const room = {
+        down: Math.max(0, bottom - edgePad - tr.bottom - offset),
+        up: Math.max(0, tr.top - offset - vy - edgePad),
+        left: Math.max(0, tr.left - offset - vx - edgePad),
+        right: Math.max(0, right - edgePad - tr.right - offset),
+      };
+      const opposite = { down: 'up', up: 'down', left: 'right', right: 'left' } as const;
+      // Keep legacy auto behavior vertical. Explicit lateral preferences flip
+      // on the horizontal axis, with cross-axis alignment on the anchor's height.
       const preferred = side === 'auto' ? 'down' : side;
-      const preferredRoom = preferred === 'down' ? below : above;
-      const oppositeRoom = preferred === 'down' ? above : below;
-      const resolved: 'down' | 'up' =
-        preferredRoom < height && oppositeRoom > preferredRoom
-          ? (preferred === 'down' ? 'up' : 'down')
-          : preferred;
-      const available = resolved === 'down' ? below : above;
+      const horizontal = preferred === 'left' || preferred === 'right';
+      const required = horizontal ? width : height;
+      const resolved = room[preferred] < required && room[opposite[preferred]] > room[preferred]
+        ? opposite[preferred] : preferred;
+      const available = horizontal ? Math.max(0, vh - edgePad * 2) : room[resolved];
       if (scrollViewport && height > available) {
         const shellHeight = height - scrollViewport.offsetHeight;
         panel.style.setProperty('--tmbk-popover-content-maxh',
@@ -66,29 +72,34 @@ export function usePosition<T extends HTMLElement = HTMLElement, P extends HTMLE
       }
       const panelHeight = panel.offsetHeight;
 
-      const centered = tr.left + tr.width / 2;
-      const proposedLeft = align === 'start' ? tr.left
-        : align === 'end' ? tr.right - width
-        : centered - width / 2;
+      const centerX = tr.left + tr.width / 2;
+      const centerY = tr.top + tr.height / 2;
+      const proposedLeft = horizontal
+        ? (resolved === 'right' ? tr.right + offset : tr.left - offset - width)
+        : align === 'start' ? tr.left : align === 'end' ? tr.right - width : centerX - width / 2;
+      const proposedTop = horizontal
+        ? (align === 'start' ? tr.top : align === 'end' ? tr.bottom - panelHeight : centerY - panelHeight / 2)
+        : resolved === 'down' ? tr.bottom + offset : tr.top - offset - panelHeight;
       const left = Math.max(vx + edgePad, Math.min(proposedLeft, right - edgePad - width));
-      const proposedTop = resolved === 'down' ? tr.bottom + offset : tr.top - offset - panelHeight;
       const top = Math.max(vy + edgePad, Math.min(proposedTop, bottom - edgePad - panelHeight));
       panel.style.left = `${left}px`;
       panel.style.top = `${top}px`;
       panel.setAttribute('data-side', resolved);
 
       if (arrow) {
-        const size = 12;
-        const arrowX = Math.max(8, Math.min(width - size - 8, centered - left - size / 2));
-        arrow.style.left = `${arrowX}px`;
-        if (resolved === 'down') {
-          arrow.style.top = `-${size / 2}px`;
-          arrow.style.bottom = '';
-          arrow.style.transform = 'rotate(45deg)';
+        const size = arrow.offsetWidth || 12;
+        const arrowX = Math.max(8, Math.min(width - size - 8, centerX - left - size / 2));
+        const arrowY = Math.max(8, Math.min(panelHeight - size - 8, centerY - top - size / 2));
+        // Clear previous axis/edge styles when the resolved side changes.
+        arrow.style.left = arrow.style.right = arrow.style.top = arrow.style.bottom = '';
+        if (horizontal) {
+          arrow.style.top = `${arrowY}px`;
+          arrow.style[resolved === 'right' ? 'left' : 'right'] = `-${size / 2}px`;
+          arrow.style.transform = resolved === 'right' ? 'rotate(315deg)' : 'rotate(135deg)';
         } else {
-          arrow.style.bottom = `-${size / 2}px`;
-          arrow.style.top = '';
-          arrow.style.transform = 'rotate(225deg)';
+          arrow.style.left = `${arrowX}px`;
+          arrow.style[resolved === 'down' ? 'top' : 'bottom'] = `-${size / 2}px`;
+          arrow.style.transform = resolved === 'down' ? 'rotate(45deg)' : 'rotate(225deg)';
         }
       }
     };
