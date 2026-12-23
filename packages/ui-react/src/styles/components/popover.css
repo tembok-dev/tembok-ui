@@ -19,7 +19,7 @@
   box-shadow: var(--tmbk-popover-shadow, var(--tmbk-shadow-floating, 0 10px 35px rgba(0,0,0,.22)));
 
   /* Sizing */
-  max-width: min(90vw, 42rem);
+  max-width: min(90vw, 42rem, var(--tmbk-position-maxw, 100vw));
   width: max-content;
   padding: 1rem;
 
@@ -76,6 +76,9 @@
 /* Root/trigger wrappers (unintrusive) */
 .tmbk-popover-root { position: relative; display: inline-block; }
 .tmbk-popover-trigger { display: inline-flex; }
+.tmbk-popover-root[data-full-width=true] { display:block; width:100%; min-width:0; }
+.tmbk-popover-root[data-full-width=true] > .tmbk-popover-trigger { display:flex; width:100%; min-width:0; }
+.tmbk-popover-root[data-full-width=true] > .tmbk-popover-trigger > * { flex:1 1 auto; min-width:0; }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {

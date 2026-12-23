@@ -9,7 +9,7 @@ export type TooltipProps = {
   side?: Side;
   align?: Align;
   onDismiss?: () => void;
-} & ({ trigger: ReactElement; anchorElement?: never } | { trigger?: never; anchorElement: HTMLElement | null });
+} & ({ trigger: ReactElement; anchorElement?: never } | { trigger?: never; anchorElement: Element | null });
 
 let warmUntil = 0;
 
@@ -18,14 +18,14 @@ export function Tooltip({trigger, anchorElement, children, delay = 350, side = '
   const id = useId();
   const host = useRef<HTMLSpanElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<HTMLElement | null>(null);
-  const [shown, setShown] = useState<HTMLElement | null>(null);
+  const [active, setActive] = useState<Element | null>(null);
+  const [shown, setShown] = useState<Element | null>(null);
   const anchor = trigger ? active : anchorElement;
   const open = !!anchor && anchor === shown;
 
   useLayoutEffect(() => {
     if (!trigger) return;
-    const node = host.current?.firstElementChild as HTMLElement | null;
+    const node = host.current?.firstElementChild;
     if (!node) return;
     let hovering = false;
     let focused = node.matches(':focus-within');

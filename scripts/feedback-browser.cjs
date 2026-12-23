@@ -12,6 +12,18 @@ async function verify(page) {
   await page.getByText('Reading details').waitFor();
   await button('Toggle anchor').click();
   await page.getByText('Reading details').waitFor({state:'detached'});
+  const wide = button('All sites');
+  assert(Math.abs((await wide.boundingBox()).width - 320) < 1, 'Full-width Popover trigger fills 320px container');
+  await wide.click();
+  const filterPanel = page.getByRole('dialog', {name:'All sites'});
+  await filterPanel.waitFor();
+  await page.waitForFunction(() => {
+    const trigger = document.querySelector('.tmbk-popover-root[data-full-width=true] button').getBoundingClientRect();
+    const panel = document.querySelector('.tmbk-popover').getBoundingClientRect();
+    return Math.abs(trigger.left - panel.left) < 2;
+  });
+  await page.keyboard.press('Escape');
+  await filterPanel.waitFor({state:'detached'});
   await button('Tooltip').click();
   await button('Details').focus();
   await page.getByRole('tooltip').waitFor();
@@ -29,6 +41,18 @@ async function verify(page) {
   await page.getByRole("tooltip").filter({hasText:"Tooltip preview"}).waitFor();
   await page.waitForFunction(() => Array.from(document.querySelectorAll("[role=tooltip]")).some(el => el.textContent === "Tooltip preview" && el.getAttribute("data-side") === "down"));
   await page.keyboard.press("Escape");
+  await page.getByLabel("Placement").selectOption("right");
+  const svgMark = page.getByRole('img',{name:'Hour 8: 36 W'});
+  await svgMark.focus();
+  await page.waitForFunction(() => {
+    const tip = document.querySelector('[role=tooltip][data-side=right]');
+    const mark = document.querySelector('rect[aria-label="Hour 8: 36 W"]');
+    if (!tip || !mark) return false;
+    const bounds = tip.getBoundingClientRect(), anchor = mark.getBoundingClientRect();
+    return bounds.left >= anchor.right && bounds.right <= innerWidth && mark.getAttribute('aria-describedby') === tip.id;
+  });
+  await page.keyboard.press('Escape');
+  await page.getByRole('tooltip').waitFor({state:'detached'});
 
   await button('InputField').click();
   for (const dir of ['ltr','rtl']) {
@@ -49,6 +73,16 @@ async function verify(page) {
   }
   await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
   await button('DataTable').click();
+  const namedTable = page.getByRole('table',{name:'Schedule details'});
+  assert.equal(await namedTable.getByRole('rowheader').count(),5);
+  const hiddenDetails = namedTable.locator('tbody > tr[hidden]');
+  assert.equal(await hiddenDetails.count(),5);
+  assert(await hiddenDetails.first().evaluate(row => {
+    const control = row.querySelector('button');
+    control.focus();
+    return getComputedStyle(row).display === 'none' && document.activeElement !== control;
+  }));
+  assert.equal(await namedTable.getByRole('button',{name:'Relay details'}).count(),0);
   await page.locator('tfoot').filter({hasText:'Total active schedules'}).first().getByText('62').waitFor();
   await page.getByLabel('Search table').first().fill('Sunset');
   await button('Expand Sunset / sunrise').click();
@@ -62,6 +96,16 @@ async function verify(page) {
   }
 
   await button('Disclosure').click();
+  for (const disclosure of await page.locator('.narrow-disclosure').all()) {
+    assert(await disclosure.evaluate(section => {
+      const trigger = section.querySelector('h3 button');
+      const arrow = trigger.querySelector('.tmbk-disclosure-icon').getBoundingClientRect();
+      const title = trigger.querySelector('.tmbk-disclosure-title').getBoundingClientRect();
+      const button = trigger.getBoundingClientRect();
+      return arrow.width > 0 && Math.abs(arrow.right - button.right) < 2 &&
+        Math.abs(arrow.top - title.top) < 4 && section.scrollWidth <= section.clientWidth;
+    }), 'Disclosure indicator stays at the first line at 240px');
+  }
   await page.getByRole('button', {name:'Relay schedules'}).click();
   await page.locator('tfoot').getByText('62').waitFor();
   await page.setViewportSize({width:1280,height:800});

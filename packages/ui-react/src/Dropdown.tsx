@@ -16,7 +16,7 @@ export type DropdownProps = {
   anchorElement?: HTMLElement | null;
   ariaLabel?: string;
   children: ReactNode;     // direct items OR <ul><li>…</li></ul>
-  /** Preferred placement: auto/down/up. @defaultValue auto */
+  /** Preferred placement: auto/down/up/left/right. @defaultValue auto */
   side?: Side;
   /** Alignment to the anchor. @defaultValue start */
   align?: Align;

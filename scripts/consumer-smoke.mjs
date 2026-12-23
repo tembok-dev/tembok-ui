@@ -56,8 +56,10 @@ import { useState } from 'react';
 const toastOptions: ToastInput = { title: 'Installed correctly', description: 'Packed package', intent: 'success' };
 const tableProps: DataTableProps<{ id: number; name: string }> = {
   data: [{ id: 1, name: 'Test' }],
-  columns: [{ id: 'name', label: 'Name', sortable: true }],
+  columns: [{ id: 'name', label: 'Name', sortable: true, rowHeader: true }],
   getRowId: row => row.id,
+  getRowLabel: row => row.name,
+  caption: 'Test table', captionHidden: true, keepDetailsMounted: true,
 };
 const loaderProps: LoadersProps = { size: 'sm', label: 'Loading' };
 const inputProps: InputFieldProps = { label: 'Name', value: '', onChange: () => {} };
@@ -67,11 +69,12 @@ function Consumer() {
   return <div className="tmbk-theme">
     <Button onClick={() => show(toastOptions)}>Notify</Button>
     <IconButton label="Open" onClick={() => setOpen(true)}>+</IconButton>
-    <DisclosureGroup><Disclosure title="Report" value="report">
+    <DisclosureGroup><Disclosure title="Report" value="report" className="report" panelClassName="report-body" style={{width:240}}>
       <DataTable {...tableProps} density="compact" enableSearch renderDetail={row => row.name} />
     </Disclosure></DisclosureGroup>
     <Tooltip trigger={<button>More</button>}>Details</Tooltip>
-    <Tooltip anchorElement={null}>Shared</Tooltip>
+    <Tooltip anchorElement={document.createElementNS('http://www.w3.org/2000/svg', 'circle')} side="left">Shared</Tooltip>
+    <Popover fullWidth side="right" trigger={<Button>Filter</Button>}>Options</Popover>
     <InputField {...inputProps} prefix={<span aria-hidden="true">Search</span>} suffix={<span>Clear</span>} />
     <Loaders {...loaderProps} />
     <TembokLogo />

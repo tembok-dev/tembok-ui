@@ -6,7 +6,7 @@ import { RemainingComponentFixtures } from './RemainingComponentFixtures';
 import { Button, Modal, AlertDialog, Popover, Dropdown, IconButton, SideBar, MenuItem, primaryForeground } from '@tembok/ui-react';
 
 type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
-type Side = 'auto' | 'up' | 'down';
+type Side = 'auto' | 'up' | 'down' | 'left' | 'right';
 const brandSwatches = [
   { name: 'Default', value: '#5aedea' },
   { name: 'Red', value: '#c31f39' },
@@ -186,7 +186,7 @@ export function Playground() {
               <option value="bottom-left">bottom-left</option><option value="bottom-right">bottom-right</option>
             </select></label>
             <label>Preferred side <select value={side} onChange={event => setSide(event.target.value as Side)}>
-              <option value="auto">auto</option><option value="up">up</option><option value="down">down</option>
+              <option value="auto">auto</option><option value="up">up</option><option value="down">down</option><option value="left">left</option><option value="right">right</option>
             </select></label>
             <label><input type="checkbox" checked={tall} onChange={event => setTall(event.target.checked)} /> Tall menu</label>
             <label><input type="checkbox" checked={emptyModal} onChange={event => setEmptyModal(event.target.checked)} /> Modal without focusables</label>

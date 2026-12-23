@@ -2,6 +2,14 @@
 
 Changes to the React package are recorded here for application developers.
 
+## 0.0.26 (unreleased)
+
+- DataTable supports native captions, visually hidden captions, ARIA table names and opt-in native row headers (#80).
+- DataTable can keep collapsed detail rows in the DOM for standalone HTML exports; row controls accept human-readable and localized names (#81).
+- Tooltip accepts SVG anchors. Tooltip, Popover and Dropdown support preferred left/right placement, opposite-side flipping and viewport clamping; legacy auto placement stays vertical (#82).
+- Popover adds opt-in full-width triggers while preserving inline defaults (#83).
+- Disclosure keeps its indicator on the first line when text wraps and supports root class/style and content class customization (#84).
+
 ## 0.0.25 — 2026-12-23
 
 - Organize Playground recipes by component, with dedicated Tooltip and Disclosure pages.

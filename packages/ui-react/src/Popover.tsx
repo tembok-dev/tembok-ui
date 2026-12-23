@@ -52,6 +52,8 @@ function menuItems(panel: HTMLElement) {
 
 export interface PopoverProps {
   trigger?: ReactElement;
+  /** Let the trigger and its wrappers occupy the available container width. */
+  fullWidth?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean, reason: PopoverChangeReason) => void;
@@ -91,6 +93,7 @@ export interface PopoverProps {
  */
 export function Popover({
   trigger,
+  fullWidth = false,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -377,7 +380,7 @@ export function Popover({
   );
 
   return (
-    <div className="tmbk-popover-root">
+    <div className="tmbk-popover-root" data-full-width={fullWidth || undefined}>
       {trigger && <span ref={triggerRef} className="tmbk-popover-trigger">{triggerElement}</span>}
       {isOpen && typeof window !== "undefined" ? createPortal(panel, document.body) : null}
     </div>
