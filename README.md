@@ -115,6 +115,8 @@ pnpm dev
 
 The Playground runs locally against the React source. Open **Components** to switch between the expanded catalog and the icon rail. On smaller screens, scroll the horizontal list to reach every example.
 
+- **Tooltip** demonstrates individual and shared anchors, placement and delay.
+- **Disclosure** demonstrates nested sections and accordion groups. **DataTable**, **InputField** and **Overlays** contain their associated integration examples.
 - **Inspect** adjusts the theme, accent, control radius, surface radius and motion. **CSS tokens** shows the current overrides.
 - **Compare states** shows required and disabled fields in the modal example. **Open live dialog** lets you test focus, keyboard navigation and dismissal.
 - **Overlay QA** provides corner placement, overflow and nested overlay tests.
@@ -145,3 +147,7 @@ The UI kit is evolving. Its current accessibility work includes keyboard/focus b
 ## License
 
 [MIT](./LICENSE).
+
+### Optional browser regressions
+
+With the Playground running and Playwright available locally, run `node scripts/feedback-browser.cjs` from the repository root. Set `PLAYGROUND_URL` for a different local port and `CHROMIUM_PATH` to use an existing Chromium executable. The checks cover affix geometry in both reading directions, shared tooltips, anchor dismissal, scoped theme changes and narrow report layouts.

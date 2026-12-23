@@ -1,6 +1,6 @@
 // DataTable.tsx
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useId, useMemo, useState } from "react";
 import type {
   DataTableProps,
   TableColumn,
@@ -9,6 +9,9 @@ import type {
   DataMode,
   PaginationState,
 } from "./utils/DataTable.types";
+import { formatter, numeric } from './utils/tableFormat';
+import type { TableFilters } from './utils/DataTable.types';
+export type { TableFilters, TableFormat } from './utils/DataTable.types';
 import { Button } from "./Button";
 
 export type {
@@ -31,7 +34,11 @@ function getCellValue<T>(row: T, column: TableColumn<T>): unknown {
 }
 
 function getSortValue<T>(row: T, column: TableColumn<T>): string | number {
-  const raw = getCellValue(row, column);
+  const raw = column.sortAccessor ? column.sortAccessor(row) : getCellValue(row, column);
+  if (!column.sortAccessor && raw != null && typeof column.format === 'object') {
+    if (column.format.type === 'date' || column.format.type === 'datetime') return new Date(raw as string).getTime();
+    if (numeric(column)) return Number(raw);
+  }
   if (raw == null) return "";
   if (typeof raw === "number") return raw;
   if (raw instanceof Date) return raw.getTime();
@@ -125,14 +132,23 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
     .filter(Boolean)
     .join(" ");
 
-  // --- primary column ---
-
-  const primaryColumnId = useMemo(() => {
-    const explicit = columns.find((c) => c.isPrimary)?.id;
-    return explicit ?? columns[0]?.id;
-  }, [columns]);
-
-  const visibleColumns = columns;
+  const visibleColumns = useMemo(() => columns.filter(c =>
+    c.alwaysVisible || (props.columnVisibility?.[c.id] ?? c.defaultVisible ?? true)
+  ), [columns, props.columnVisibility]);
+  const formats = useMemo(() => new Map(visibleColumns.map(c => [c.id, formatter(c)])), [visibleColumns]);
+  const primaryColumnId = visibleColumns.find(c => c.isPrimary)?.id ?? visibleColumns[0]?.id;
+  const natural = props.naturalWidth ?? props.density === 'compact';
+  const columnCount = visibleColumns.length + Number(!!enableSelection) + Number(!!props.renderDetail);
+  const detailPrefix = useId();
+  const [localExpanded, setExpanded] = useState<RowId[]>(props.defaultExpandedRowIds ?? []);
+  const expanded = new Set(props.expandedRowIds ?? localExpanded);
+  function toggleDetail(id: RowId) {
+    const next = new Set(expanded);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    if (props.expandedRowIds === undefined) setExpanded([...next]);
+    props.onExpansionChange?.([...next]);
+  }
 
   // --- rows with IDs ---
 
@@ -170,13 +186,37 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
     }
   }
 
+  const [localFilters, setLocalFilters] = useState<TableFilters>(props.defaultFilters ?? {});
+  const filters = props.filters ?? localFilters;
+  function changeFilters(next: TableFilters) {
+    if (!props.filters) setLocalFilters(next);
+    props.onFiltersChange?.(next);
+    if (enablePagination && currentPagination.pageIndex) goToPage(0);
+  }
+  const filteredRows = useMemo(() => {
+    if (mode === 'server') return rawRows;
+    const search = filters.search?.trim().toLocaleLowerCase();
+    const active = visibleColumns.filter(c => c.filterable !== false && filters.columns?.[c.id]?.trim());
+    if (!search && !active.length) return rawRows;
+    function text(row: TData, c: TableColumn<TData>) {
+      const value = c.filterAccessor ? c.filterAccessor(row) : getCellValue(row, c);
+      return String(value ?? '').toLocaleLowerCase();
+    }
+    return rawRows.filter(({row}) =>
+      (!search || visibleColumns.some(c => c.filterable !== false && text(row,c).includes(search))) &&
+      active.every(c => {
+        const query = filters.columns![c.id].trim();
+        return c.matchesFilter ? c.matchesFilter(row, query) : text(row,c).includes(query.toLocaleLowerCase());
+      }));
+  }, [filters, mode, rawRows, visibleColumns]);
+
   const sortedRows = useMemo(() => {
-    if (!currentSort || mode === "server") return rawRows;
+    if (!currentSort || mode === "server") return filteredRows;
 
     const sortCol = columns.find((c) => c.id === currentSort.columnId);
-    if (!sortCol) return rawRows;
+    if (!sortCol) return filteredRows;
 
-    const sorted = [...rawRows].sort((a, b) => {
+    const sorted = [...filteredRows].sort((a, b) => {
       const av = getSortValue(a.row, sortCol);
       const bv = getSortValue(b.row, sortCol);
       if (av < bv) return -1;
@@ -186,7 +226,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
 
     if (currentSort.direction === "desc") sorted.reverse();
     return sorted;
-  }, [rawRows, currentSort, columns, mode]);
+  }, [filteredRows, currentSort, columns, mode]);
 
   // --- pagination state ---
 
@@ -296,15 +336,32 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
 
   // --- render ---
 
+  const scope = props.summaryScope ?? 'filtered';
+  const summaryRows = scope === 'page' ? pageRows : scope === 'all' ? rawRows : filteredRows;
+  const showSummary = !!props.summary || ((mode === 'client' || scope === 'page') &&
+    visibleColumns.some(c => c.summaryLabel != null || c.summaryValue));
+  const totals = useMemo(() => showSummary ? summaryRows.map(r => r.row) : [], [summaryRows, showSummary]);
+  const filterInput = (column?: TableColumn<TData>) => {
+    const name = column && (typeof column.label === 'string' ? column.label : column.id);
+    return <input type="search" className="tmbk-table-filter"
+      aria-label={column ? 'Filter ' + name : 'Search table'} placeholder={column ? 'Filter' : 'Search'}
+      value={(column ? filters.columns?.[column.id] : filters.search) ?? ''}
+      onChange={e => changeFilters(column
+        ? {...filters, columns:{...filters.columns, [column.id]:e.target.value}}
+        : {...filters, search:e.target.value})} />;
+  };
+
   return (
-    <div className={wrapperClassName}>
+    <div className={wrapperClassName} data-density={props.density} aria-busy={props.loading}>
+      {props.enableSearch && filterInput()}
       {/* Scrollable region: header + rows */}
-      <div className="tmbk-datatable__scroll">
+      <div className="tmbk-datatable__scroll" style={props.maxHeight != null ? {maxHeight:props.maxHeight, overflowY:'auto'} : undefined}>
         <div className="tmbk-datatable__scroll-hint" />
 
         <table className={tableCls}>
           <thead className={headCls}>
             <tr>
+              {props.renderDetail && <th aria-label="Details" />}
               {enableSelection && (
                 <th className="tmbk-datatable__header-cell tmbk-datatable__cell--select">
                   <input
@@ -338,8 +395,9 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                   width: column.width as any,
                   minWidth:
                     (column.minWidth as any) ??
-                    `${DEFAULT_COLUMN_MIN_WIDTH}px`,
-                  textAlign: column.align ?? "left",
+                    (natural ? 0 : DEFAULT_COLUMN_MIN_WIDTH),
+                  textAlign: column.align ?? (numeric(column) ? "right" : "left"),
+                  fontVariantNumeric: numeric(column) ? 'tabular-nums' : undefined,
                 };
 
                 return (
@@ -357,6 +415,7 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                         </span>
                       )}
                     </span>
+                    {props.enableColumnFilters && column.filterable && filterInput(column)}
                   </th>
                 );
               })}
@@ -364,17 +423,20 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
           </thead>
 
           <tbody>
-            {pageRows.length === 0 ? (
+            {props.loading || props.error != null || pageRows.length === 0 ? (
               <tr>
                 <td
                   className="tmbk-datatable__empty"
-                  colSpan={visibleColumns.length + (enableSelection ? 1 : 0)}
+                  colSpan={columnCount}
                 >
-                  {emptyText}
+                  {props.loading ? props.loadingText ?? 'Loading…' : props.error ?? emptyText}
                 </td>
               </tr>
             ) : (
               pageRows.map(({ row, rowId }, rowIndex) => {
+                const expandable = !!props.renderDetail && (props.canExpand?.(row) ?? true);
+                const open = expandable && expanded.has(rowId);
+                const detailId = detailPrefix + '-' + encodeURIComponent(String(rowId));
                 const clickable = !!onRowClick;
                 const isSelected = selectedSet.has(rowId);
 
@@ -388,13 +450,25 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                   .join(" ");
 
                 return (
+                  <Fragment key={rowId}>
                   <tr
-                    key={rowId}
                     className={rowClasses}
                     onClick={
-                      clickable ? () => onRowClick?.(row) : undefined
+                      clickable ? event => {
+                        if (event.defaultPrevented || !event.currentTarget.contains(event.target as Node)) return;
+                        if ((event.target as Element).closest('button,a,input,textarea,select,label,[contenteditable],[role="button"]')) return;
+                        onRowClick?.(row);
+                      } : undefined
                     }
                   >
+                    {props.renderDetail && <td className="tmbk-table-detail-toggle">
+                      {expandable && <button type="button" aria-expanded={open} aria-controls={open ? detailId : undefined}
+                        aria-label={(open ? 'Collapse ' : 'Expand ') + String(rowId)} onClick={() => toggleDetail(rowId)}>
+                        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+                          <path d="M5 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+                        </svg>
+                      </button>}
+                    </td>}
                     {enableSelection && (
                       <td
                         className="tmbk-datatable__cell tmbk-datatable__cell--select"
@@ -422,7 +496,8 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                           column,
                         });
                       } else {
-                        content = value as ReactNode;
+                        const display = formats.get(column.id);
+                        content = value == null ? null : display ? display(value, row) : value as ReactNode;
                       }
 
                       const cellClasses = [
@@ -434,10 +509,11 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                         .join(" ");
 
                       const style: React.CSSProperties = {
-                        textAlign: column.align ?? "left",
+                        textAlign: column.align ?? (numeric(column) ? "right" : "left"),
+                  fontVariantNumeric: numeric(column) ? 'tabular-nums' : undefined,
                         minWidth:
                           (column.minWidth as any) ??
-                          `${DEFAULT_COLUMN_MIN_WIDTH}px`,
+                          (natural ? 0 : DEFAULT_COLUMN_MIN_WIDTH),
                       };
 
                       return (
@@ -447,10 +523,22 @@ export function DataTable<TData>(props: DataTableProps<TData>) {
                       );
                     })}
                   </tr>
+                  {open && <tr id={detailId}><td colSpan={columnCount}>{props.renderDetail?.(row)}</td></tr>}
+                  </Fragment>
                 );
               })
             )}
           </tbody>
+          {showSummary && !props.loading && props.error == null && <tfoot data-sticky={props.stickySummary}>
+            <tr>
+              {props.renderDetail && <td />}
+              {enableSelection && <td />}
+              {visibleColumns.map(c => <td key={c.id} className="tmbk-datatable__cell"
+                style={{textAlign:c.align ?? (numeric(c) ? 'right' : 'left'), minWidth:c.minWidth ?? 0}}>
+                {props.summary ? props.summary[c.id] : c.summaryValue ? c.summaryValue(totals) : c.summaryLabel}
+              </td>)}
+            </tr>
+          </tfoot>}
         </table>
       </div>
 

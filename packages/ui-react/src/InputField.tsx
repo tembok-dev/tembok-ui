@@ -76,6 +76,7 @@ export function InputField({
   onFocus,
   id,
   required,
+  density,
   prefix,
   suffix,
   ...rest
@@ -88,6 +89,24 @@ export function InputField({
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  // Measure actual text, SVGs and suffix actions, including changes after font loading.
+  React.useLayoutEffect(() => {
+    const control = wrapperRef.current?.querySelector<HTMLElement>('.tmbk-field-control');
+    if (!control) return;
+    const measure = () => {
+      for (const side of ['prefix', 'suffix']) {
+        const slot = control.querySelector<HTMLElement>(':scope > .tmbk-input-' + side);
+        control.style.setProperty('--field-' + side, slot ? slot.offsetWidth + 'px' : '0px');
+      }
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined' || (prefix == null && suffix == null)) return;
+    const observer = new ResizeObserver(measure);
+    control.querySelectorAll(':scope > .tmbk-input-prefix, :scope > .tmbk-input-suffix')
+      .forEach(slot => observer.observe(slot));
+    return () => observer.disconnect();
+  }, [prefix, suffix]);
+
   const latestQueryRef = useRef<string>("");
   const committedValueRef = useRef<string | null>(null);
   const listboxId = React.useId();
@@ -333,7 +352,7 @@ export function InputField({
   );
 
   return (
-    <div ref={wrapperRef} className={wrapperClasses}>
+    <div data-density={density} ref={wrapperRef} className={wrapperClasses}>
       {label && (
         <label
           htmlFor={fieldId}
@@ -346,7 +365,7 @@ export function InputField({
 
       <div className="tmbk-field-control">
         {/* PREFIX */}
-        {prefix && (
+        {prefix != null && prefix !== false && (
           <span className="tmbk-input-prefix">
             {prefix}
           </span>
@@ -449,7 +468,7 @@ export function InputField({
         )}
 
         {/* SUFFIX */}
-        {suffix && (
+        {suffix != null && suffix !== false && (
           <span className="tmbk-input-suffix">
             {suffix}
           </span>

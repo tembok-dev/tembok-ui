@@ -36,6 +36,10 @@ export interface TableColumn<TData> {
 
     sortable?: boolean;
     filterable?: boolean;
+    format?: TableFormat | ((value: unknown, row: TData) => ReactNode);
+    sortAccessor?: (row: TData) => string | number | Date;
+    filterAccessor?: (row: TData) => unknown;
+    matchesFilter?: (row: TData, query: string) => boolean;
 
     summaryLabel?: ReactNode;
     summaryValue?: (rows: TData[]) => ReactNode;
@@ -50,6 +54,26 @@ export interface TableColumn<TData> {
 export interface DataTableProps<TData> {
     /** Rows to render (full dataset in client mode, one page in server mode). */
     data: TData[];
+    density?: 'compact' | 'comfortable';
+    naturalWidth?: boolean;
+    columnVisibility?: Record<string, boolean>;
+    enableSearch?: boolean;
+    enableColumnFilters?: boolean;
+    filters?: TableFilters;
+    defaultFilters?: TableFilters;
+    onFiltersChange?: (next: TableFilters) => void;
+    summaryScope?: 'all' | 'filtered' | 'page';
+    summary?: Record<string, ReactNode>;
+    stickySummary?: boolean;
+    maxHeight?: number | string;
+    renderDetail?: (row: TData) => ReactNode;
+    canExpand?: (row: TData) => boolean;
+    expandedRowIds?: RowId[];
+    defaultExpandedRowIds?: RowId[];
+    onExpansionChange?: (ids: RowId[]) => void;
+    loading?: boolean;
+    loadingText?: ReactNode;
+    error?: ReactNode;
     /** Column definitions, including optional sortable/accessor/cell renderer. */
     columns: TableColumn<TData>[];
 
@@ -113,3 +137,13 @@ export interface DataTableProps<TData> {
     rowClassName?: string;
     cellClassName?: string;
 }
+
+export type TableFilters = { search?: string; columns?: Record<string, string> };
+type NumberOptions = { precision?: number; locale?: string };
+export type TableFormat =
+  | ({ type: 'number'; unit?: string } & NumberOptions)
+  | ({ type: 'currency'; currency: string } & NumberOptions)
+  | ({ type: 'percent'; scale: 'fraction' | 'whole' } & NumberOptions)
+  | ({ type: 'duration'; unit: 'millisecond' | 'second' | 'minute' | 'hour' | 'day' } & NumberOptions)
+  | { type: 'date' | 'datetime'; locale?: string; options?: Intl.DateTimeFormatOptions }
+  | { type: 'text' | 'status'; labels?: Record<string, string> };

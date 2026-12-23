@@ -2,6 +2,17 @@
 
 Changes to the React package are recorded here for application developers.
 
+## 0.0.25 — 2026-12-23
+
+- Organize Playground recipes by component, with dedicated Tooltip and Disclosure pages.
+
+- InputField keeps measured prefix and suffix content inside the control, including RTL layouts (#72). InputField and DataTable support compact density (#66).
+- Disclosure and DisclosureGroup support independent actions, retained content and nested sections (#73).
+- DataTable adds typed formatting, search, filters, visibility, scoped summaries and independent detail rows (#74). Existing column visibility and summary declarations now take effect.
+- Scoped light and dark themes resolve semantic surface colors locally, including portaled dialogs and menus (#75).
+- Tooltip supports keyboard focus, hover, Escape and a shared anchor without moving focus (#76).
+- Popover respects external anchor toggles and preserves consumer trigger IDs (#77).
+
 ## 0.0.24 — 2026-12-17
 
 ### Playground

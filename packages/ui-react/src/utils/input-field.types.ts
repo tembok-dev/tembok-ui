@@ -17,6 +17,7 @@ export type InputFieldProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "value" | "onChange" | "prefix"
 > & {
+  density?: "compact" | "comfortable";
   /** Text label associated with the input. */
   label?: string;
   description?: string;

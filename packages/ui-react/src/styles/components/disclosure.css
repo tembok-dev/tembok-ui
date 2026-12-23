@@ -1,0 +1,31 @@
+.tmbk-tooltip {
+  position:fixed; pointer-events:none; z-index:2147483647;
+  max-width:min(24rem,calc(100vw - 32px)); box-sizing:border-box;
+  background:var(--tmbk-surface-raised); color:var(--tmbk-surface-text);
+  box-shadow:var(--tmbk-shadow-floating); border-radius:var(--tmbk-radius-control);
+  padding:.4rem .65rem; font-size:.8125rem; line-height:1.4; overflow-wrap:anywhere;
+}
+.tmbk-disclosure { min-width:0; color:var(--tmbk-fg); }
+.tmbk-disclosure[data-variant=divider] { border-block-end:1px solid var(--tmbk-border); }
+.tmbk-disclosure-head, .tmbk-disclosure-head > :first-child > button {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.5rem;
+}
+.tmbk-disclosure-head > :first-child { flex:1 1 10rem; min-width:0; margin:0; font:inherit; }
+.tmbk-disclosure-head > :first-child > button {
+  cursor:pointer; border:none; padding:.75rem 0; width:100%; text-align:start;
+  background:none; color:inherit; font:inherit; overflow-wrap:anywhere;
+}
+.tmbk-disclosure[data-density=compact] > .tmbk-disclosure-head > :first-child > button { padding-block:.375rem; font-size:.875rem; }
+.tmbk-disclosure-head button:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+.tmbk-disclosure-title { flex:1 1 10rem; font-weight:600; }
+.tmbk-disclosure-title small { display:block; font-weight:400; }
+.tmbk-disclosure-meta { font-size:.875em; color:var(--tmbk-fg-muted); margin-inline-start:auto; }
+.tmbk-disclosure-icon { display:flex; transition:transform var(--tmbk-motion-normal) var(--tmbk-motion-ease); }
+[aria-expanded=true] > .tmbk-disclosure-icon { transform:rotate(180deg); }
+.tmbk-disclosure-panel { display:grid; grid-template-rows:0fr; transition:grid-template-rows var(--tmbk-motion-normal) var(--tmbk-motion-ease); }
+.tmbk-disclosure-panel > div { min-width:0; min-height:0; overflow:clip; }
+.tmbk-disclosure-panel[data-expanded=true] { grid-template-rows:1fr; }
+@media(prefers-reduced-motion:reduce) {
+  .tmbk-disclosure-panel, .tmbk-disclosure-icon { transition:none; }
+}
+.tmbk-tooltip:not([data-side]) { visibility:hidden; }

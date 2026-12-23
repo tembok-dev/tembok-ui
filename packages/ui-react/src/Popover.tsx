@@ -1,7 +1,7 @@
 // tembok/components/src/react/Popover.tsx (headless)
 import {
   ReactNode,
-  useRef,
+  useRef, useId,
   useState,
   useCallback,
   cloneElement,
@@ -201,7 +201,7 @@ export function Popover({
   useLayerOutside(isOpen && openOn === "click", isTopLayer, event => {
     const target = event.target as Node | null;
     return !!panelRef.current && !panelRef.current.contains(target) &&
-      !triggerRef.current?.contains(target);
+      !triggerRef.current?.contains(target) && !anchorElement?.contains(target);
   }, handleClose);
 
   const focusMenuOpener = () => {
@@ -323,8 +323,9 @@ export function Popover({
   };
 
   // Clone trigger with events and ARIA
-  const triggerId = useRef(`tmbk-popover-trigger-${Math.random().toString(36).slice(2)}`).current;
-  const panelId = useRef(`tmbk-popover-panel-${Math.random().toString(36).slice(2)}`).current;
+  const fallbackId = useId();
+  const triggerId = (trigger?.props as { id?: string } | undefined)?.id || fallbackId;
+  const panelId = useId();
 
   const triggerElement = trigger ? cloneElement(trigger, {
     onClick: handleTriggerClick,
