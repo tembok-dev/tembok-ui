@@ -11,7 +11,7 @@ Headless React UI components for the Tembok Design System - automatically styled
 No Tailwind configuration. No CSS imports.
 Just install and use.
 
-Package documentation targets version 0.0.26 (unreleased). Check the npm registry for the currently published version before using new APIs.
+Package documentation targets version 0.0.26 (source release). Check the npm registry for the currently published version before using new APIs.
 You can install prerelease builds using the @next tag if needed.
 
 --------------------------------------------------------------------
@@ -480,7 +480,7 @@ Dark mode activates automatically via .dark or [data-theme="dark"].
 
 ## Changelog
 
-Version 0.0.24 improves overlay focus and dismissal, input suggestions, keyboard navigation, and reduced motion. See the [React changelog](https://github.com/tembok-dev/tembok-ui/blob/main/packages/ui-react/CHANGELOG.md) for the complete release history.
+Version 0.0.26 improves accessible reporting tables, exportable collapsed details, SVG chart tooltips, lateral overlay placement, full-width Popover triggers, and responsive nested disclosures. Tooltip and Dropdown now default to a customizable dark floating surface; use `appearance="inherit"` to retain theme-following behavior. See the [React changelog](https://github.com/tembok-dev/tembok-ui/blob/main/packages/ui-react/CHANGELOG.md) for the complete release history.
 
 ## License
 
