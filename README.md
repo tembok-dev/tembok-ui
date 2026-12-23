@@ -115,8 +115,8 @@ pnpm dev
 
 The Playground runs locally against the React source. Open **Components** to switch between the expanded catalog and the icon rail. On smaller screens, scroll the horizontal list to reach every example.
 
-- **Timeline** demonstrates shared tooltips, a controlled anchor and a search field with an icon.
-- **Reports** demonstrates expandable sections, typed columns, editable cells and server-managed totals.
+- **Tooltip** demonstrates individual and shared anchors, placement and delay.
+- **Disclosure** demonstrates nested sections and accordion groups. **DataTable**, **InputField** and **Overlays** contain their associated integration examples.
 - **Inspect** adjusts the theme, accent, control radius, surface radius and motion. **CSS tokens** shows the current overrides.
 - **Compare states** shows required and disabled fields in the modal example. **Open live dialog** lets you test focus, keyboard navigation and dismissal.
 - **Overlay QA** provides corner placement, overflow and nested overlay tests.

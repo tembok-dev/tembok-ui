@@ -2,7 +2,9 @@
 
 Changes to the React package are recorded here for application developers.
 
-## 0.0.25 (unreleased)
+## 0.0.25 — 2026-12-23
+
+- Organize Playground recipes by component, with dedicated Tooltip and Disclosure pages.
 
 - InputField keeps measured prefix and suffix content inside the control, including RTL layouts (#72). InputField and DataTable support compact density (#66).
 - Disclosure and DisclosureGroup support independent actions, retained content and nested sections (#73).

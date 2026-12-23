@@ -204,3 +204,14 @@ body { margin: 0; }
   gap:20px;
 }
 .report-examples { display:grid; grid-template-columns:minmax(0,1fr); width:min(100%,720px); gap:16px; }
+.example-group { display:grid; gap:12px; min-width:0; }
+.example-group h3 { font-size:15px; margin:0; font-weight:600; }
+.report-examples { gap:32px; }
+.report-examples .report-examples { width:100%; }
+.example-group .playground-actions label { font-size:13px; display:flex; align-items:center; gap:8px; }
+.example-group select { font:inherit; color:inherit; background:var(--tmbk-surface); border:1px solid var(--tmbk-control-border); border-radius:var(--tmbk-radius-control); padding:6px; }
+.truncated-example { display:block; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tooltip-marks { display:flex; align-items:end; gap:12px; flex-wrap:wrap; }
+.tooltip-mark { display:flex; flex-direction:column; align-items:center; gap:8px; background:none; border:0; padding:6px; color:inherit; font:inherit; cursor:pointer; }
+.tooltip-mark span { width:28px; background:var(--tmbk-primary); border-radius:4px 4px 0 0; opacity:.7; }
+.tooltip-mark:is(:hover,:focus-visible) span { opacity:1; }

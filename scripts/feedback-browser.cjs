@@ -7,11 +7,12 @@ async function verify(page) {
   page.setDefaultTimeout(5000);
   const button = name => page.getByRole('button', { name, exact:true }).first();
   await page.goto(process.env.PLAYGROUND_URL || 'http://127.0.0.1:5173/');
-  await button('Timeline').click();
+  await button('Overlays').click();
   await button('Toggle anchor').click();
   await page.getByText('Reading details').waitFor();
   await button('Toggle anchor').click();
   await page.getByText('Reading details').waitFor({state:'detached'});
+  await button('Tooltip').click();
   await button('Details').focus();
   await page.getByRole('tooltip').waitFor();
   assert(await button('Details').evaluate(e => e === document.activeElement));
@@ -21,7 +22,15 @@ async function verify(page) {
   await page.getByRole('tooltip').waitFor();
   await button('09:00').hover();
   await page.getByText('Reading at 09:00').waitFor();
+  await page.getByLabel("Placement").selectOption("down");
+  await page.getByLabel("Delay").selectOption("0");
+  await page.mouse.move(0, 0);
+  await button("Preview").focus();
+  await page.getByRole("tooltip").filter({hasText:"Tooltip preview"}).waitFor();
+  await page.waitForFunction(() => Array.from(document.querySelectorAll("[role=tooltip]")).some(el => el.textContent === "Tooltip preview" && el.getAttribute("data-side") === "down"));
+  await page.keyboard.press("Escape");
 
+  await button('InputField').click();
   for (const dir of ['ltr','rtl']) {
     await page.setViewportSize({width:390,height:800});
     await page.evaluate(d => { document.documentElement.dir = d; }, dir);
@@ -39,13 +48,11 @@ async function verify(page) {
     await page.keyboard.press('Escape');
   }
   await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
-  await button('Reports').click();
-  await page.locator('tfoot').first().getByText('62').waitFor();
-  await page.getByText('Explore patterns').click();
+  await button('DataTable').click();
+  await page.locator('tfoot').filter({hasText:'Total active schedules'}).first().getByText('62').waitFor();
   await page.getByLabel('Search table').first().fill('Sunset');
   await button('Expand Sunset / sunrise').click();
   await page.getByText('Relay details').click();
-  await page.getByText('Editable inventory').click();
   await page.getByLabel('Unit cost').fill('25');
   await page.getByText('$25.00').waitFor();
   for (const width of [1366,390,320]) {
@@ -54,6 +61,9 @@ async function verify(page) {
     await button('Switch theme').click();
   }
 
+  await button('Disclosure').click();
+  await page.getByRole('button', {name:'Relay schedules'}).click();
+  await page.locator('tfoot').getByText('62').waitFor();
   await page.setViewportSize({width:1280,height:800});
   await page.reload();
   await button('Overlays').click();
@@ -78,6 +88,6 @@ async function verify(page) {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
   try {
     await verify(await browser.newPage());
-    console.log('PASS: timeline, anchor, affix geometry, reports, scoped overlays');
+    console.log('PASS: tooltips, anchor, affix geometry, tables, disclosure, scoped overlays');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
